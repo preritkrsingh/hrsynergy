@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>HR Synergy — Enterprise Human Resource Management System</title>
+</head>
+<body>
+
+  <div th:replace="~{base :: html}">
+    <div th:fragment="content">
+
+      <!-- Hero Section -->
+      <section class="hero-section">
+        <div class="hero-pill">
+          <i data-lucide="sparkles" style="width: 14px; height: 14px; color: var(--primary);"></i>
+          <span>Spring Boot 4.1 &bull; Java 21 &bull; MySQL 8.4 Enterprise HRMS</span>
+        </div>
+        <h1 class="hero-title">
+          Modern workforce management for the high-performance enterprise.
+        </h1>
+        <p class="hero-subtitle">
+          HR Synergy centralizes workforce operations, real-time attendance punching, automated leave governance, and applicant pipeline tracking in one unified interface.
+        </p>
+        <div class="d-flex align-items-center justify-content-center gap-2 flex-wrap">
+          <a href="/login" class="btn-ui btn-default btn-lg">
+            <i data-lucide="log-in" style="width: 16px; height: 16px;"></i>
+            <span>Sign In to Portal</span>
+          </a>
+          <a href="/adminlogin" class="btn-ui btn-outline btn-lg">
+            <i data-lucide="shield" style="width: 16px; height: 16px;"></i>
+            <span>Admin Console</span>
+          </a>
+          <a href="/jobspage" class="btn-ui btn-ghost btn-lg">
+            <span>Explore Careers &rarr;</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 3 Compact System Metric Highlights -->
+      <div class="container" style="max-width: 1100px; margin-bottom: 3.5rem;">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="card-ui p-3 text-center">
+              <span class="text-muted" style="font-size: 0.75rem;">ARCHITECTURE</span>
+              <div class="fw-bold fs-5 text-dark mt-1">Multi-Tier MVC</div>
+              <p class="text-muted mb-0" style="font-size: 0.75rem;">Spring Data JPA + Hibernate 7.4 ORM</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card-ui p-3 text-center">
+              <span class="text-muted" style="font-size: 0.75rem;">SECURITY &amp; CRYPTO</span>
+              <div class="fw-bold fs-5 text-dark mt-1">BCrypt Salted Hashes</div>
+              <p class="text-muted mb-0" style="font-size: 0.75rem;">Spring Security Crypto with 10 salt rounds</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card-ui p-3 text-center">
+              <span class="text-muted" style="font-size: 0.75rem;">DATA CONSISTENCY</span>
+              <div class="fw-bold fs-5 text-dark mt-1">ACID Relational MySQL</div>
+              <p class="text-muted mb-0" style="font-size: 0.75rem;">9 normalized JPA entity repositories</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Grid: 6 Pillars of the Platform -->
+      <section class="container" style="max-width: 1200px; margin-bottom: 4.5rem;">
+        <div class="text-center mb-4">
+          <span class="badge-ui badge-secondary mb-2">SYSTEM CAPABILITIES</span>
+          <h2 style="font-size: 1.75rem;">Designed for operational clarity</h2>
+          <p class="text-muted mx-auto" style="max-width: 520px; font-size: 0.875rem;">
+            A complete suite of modular services supporting employee life-cycle management from onboarding to retirement.
+          </p>
+        </div>
+
+        <div class="feature-grid my-0">
+          <!-- 1. Employee Directory -->
+          <div class="feature-item">
+            <div class="feature-icon-box">
+              <i data-lucide="users" style="width: 18px; height: 18px;"></i>
+            </div>
+            <h3 class="fs-6 fw-semibold mb-0">Personnel Directory</h3>
+            <p class="text-muted mb-0" style="font-size: 0.8125rem;">
+              Maintain personnel records, salary structures, department allocations, and access roles.
+            </p>
+          </div>
+
+          <!-- 2. Attendance Punch -->
+          <div class="feature-item">
+            <div class="feature-icon-box">
+              <i data-lucide="calendar-check" style="width: 18px; height: 18px;"></i>
+            </div>
+            <h3 class="fs-6 fw-semibold mb-0">Digital Shift Register</h3>
+            <p class="text-muted mb-0" style="font-size: 0.8125rem;">
+              Timestamped employee check-in and check-out logs with automated daily shift auditing.
+            </p>
+          </div>
+
+          <!-- 3. Leave Governance -->
+          <div class="feature-item">
+            <div class="feature-icon-box">
+              <i data-lucide="calendar-off" style="width: 18px; height: 18px;"></i>
+            </div>
+            <h3 class="fs-6 fw-semibold mb-0">Leave Governance</h3>
+            <p class="text-muted mb-0" style="font-size: 0.8125rem;">
+              Multi-day leave applications with dynamic duration calculations and HR decision workflows.
+            </p>
+          </div>
+
+          <!-- 4. Talent Pipeline -->
+          <div class="feature-item">
+            <div class="feature-icon-box">
+              <i data-lucide="briefcase" style="width: 18px; height: 18px;"></i>
+            </div>
+            <h3 class="fs-6 fw-semibold mb-0">Talent Acquisition</h3>
+            <p class="text-muted mb-0" style="font-size: 0.8125rem;">
+              Publish career vacancies, receive external applications, and manage interview pipelines.
+            </p>
+          </div>
+
+          <!-- 5. Notices -->
+          <div class="feature-item">
+            <div class="feature-icon-box">
+              <i data-lucide="megaphone" style="width: 18px; height: 18px;"></i>
+            </div>
+            <h3 class="fs-6 fw-semibold mb-0">Company Broadcasts</h3>
+            <p class="text-muted mb-0" style="font-size: 0.8125rem;">
+              Broadcast corporate announcements, holiday calendars, and operational circulars instantly.
+            </p>
+          </div>
+
+          <!-- 6. Grievance Management -->
+          <div class="feature-item">
+            <div class="feature-icon-box">
+              <i data-lucide="message-square" style="width: 18px; height: 18px;"></i>
+            </div>
+            <h3 class="fs-6 fw-semibold mb-0">Feedback &amp; Grievances</h3>
+            <p class="text-muted mb-0" style="font-size: 0.8125rem;">
+              Confidential internal grievance filing channel with direct administrative resolution tracking.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Job Openings Preview -->
+      <section class="container" style="max-width: 1200px; margin-bottom: 4.5rem;" th:if="${not #lists.isEmpty(recentJobs)}">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div>
+            <span class="badge-ui badge-secondary mb-1">CAREERS BOARD</span>
+            <h2 style="font-size: 1.5rem;">Active Career Openings</h2>
+          </div>
+          <a href="/jobspage" class="btn-ui btn-ghost btn-sm">
+            View All Openings <i data-lucide="arrow-right" style="width: 12px; height: 12px;"></i>
+          </a>
+        </div>
+
+        <div class="row g-3">
+          <div th:each="job : ${recentJobs}" class="col-md-4">
+            <div class="card-ui h-100">
+              <div class="card-header-ui">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <span class="badge-ui badge-outline" th:text="${job.jobtype}">Full Time</span>
+                  <span class="text-muted" style="font-size: 0.75rem;" th:text="${job.location}">Remote</span>
+                </div>
+                <h3 class="card-title-ui fs-6" th:text="${job.title}">Position Title</h3>
+                <div class="fw-semibold text-dark" style="font-size: 0.875rem;" th:text="${job.salary != null ? '$' + #numbers.formatDecimal(job.salary, 0, 'COMMA', 0, 'POINT') + ' / yr' : 'Competitive'}">$85,000 / yr</div>
+              </div>
+              <div class="card-content-ui pt-0">
+                <p class="text-muted mb-0" style="font-size: 0.8125rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" th:text="${job.description}">
+                  Description
+                </p>
+              </div>
+              <div class="card-footer-ui">
+                <a href="/login" class="btn-ui btn-default btn-sm w-100">
+                  <span>Sign In &amp; Apply</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Candidate Career Hub — HR Synergy</title>
+</head>
+<body>
+
+  <div th:replace="~{jobseeker/jobseekerbase :: html}" th:with="activeTab='dashboard', pageTitle='Candidate Career Hub'">
+    <div th:fragment="content">
+
+      <!-- Candidate Welcome & Action Banner -->
+      <div class="welcome-banner-ui mb-4" style="background: linear-gradient(135deg, rgba(126, 34, 206, 0.05) 0%, rgba(37, 99, 235, 0.08) 100%); border-left: 4px solid #7E22CE;">
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="avatar-ui avatar-ui-lg avatar-purple" 
+                 th:text="${user != null and user.name != null and !user.name.isEmpty() ? user.name.substring(0, 1) : 'C'}">C</div>
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h1 class="welcome-banner-title mb-0" th:text="${'Welcome back, ' + (user != null ? user.name : 'Candidate') + ' 👋'}">Welcome, Candidate 👋</h1>
+                <span class="badge-ui" style="background: rgba(126, 34, 206, 0.15); color: #7E22CE; border-color: rgba(126, 34, 206, 0.3); font-weight: 600; font-size: 0.75rem;">
+                  Candidate Profile
+                </span>
+              </div>
+              <p class="welcome-banner-desc">
+                <span th:text="${user != null and user.qualification != null ? user.qualification : 'Registered Job Seeker'}">Candidate Qualification</span>
+                <span class="mx-1">•</span>
+                <span th:text="${user != null and user.experience != null ? user.experience + ' Exp' : 'Talent Pool'}">Experience</span>
+                <span class="mx-1">•</span>
+                <span th:text="${todayDateFormatted}">Tuesday, October 27, 2026</span>
+              </p>
+            </div>
+          </div>
+          
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <a href="/user/viewjobs" class="btn-ui btn-default btn-sm" style="background: linear-gradient(135deg, #7E22CE 0%, #2563EB 100%);">
+              <i data-lucide="search" style="width: 15px; height: 15px;"></i>
+              <span>Explore Vacancies</span>
+            </a>
+            <a href="/user/myapplications" class="btn-ui btn-outline btn-sm">
+              <i data-lucide="file-check" style="width: 15px; height: 15px;"></i>
+              <span>My Applications</span>
+              <span th:if="${appliedJobsCount != null and appliedJobsCount > 0}" 
+                    class="badge rounded-pill ms-1" style="background: var(--navy); color: #fff; font-size: 0.7rem;" 
+                    th:text="${appliedJobsCount}">0</span>
+            </a>
+            <a href="/user/viewprofile" class="btn-ui btn-secondary btn-sm">
+              <i data-lucide="user-pen" style="width: 15px; height: 15px;"></i>
+              <span>Talent Profile</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 4 Quick Metric Cards -->
+      <div class="metrics-grid mb-4">
+        <!-- Total Applications -->
+        <div th:replace="~{fragments/components :: metricCard(
+          title='My Applications', 
+          value=${appliedJobsCount ?: 0}, 
+          description='Roles submitted for review', 
+          iconName='file-text',
+          trendText='Submitted',
+          trendClass='metric-trend-neutral')}">
+        </div>
+
+        <!-- Shortlisted / Interviewing -->
+        <div th:replace="~{fragments/components :: metricCard(
+          title='Shortlisted / Active', 
+          value=${shortlistedCount ?: 0}, 
+          description='Advancing through screening', 
+          iconName='award',
+          trendText=${shortlistedCount != null and shortlistedCount > 0 ? shortlistedCount + ' Active' : 'In Review'},
+          trendClass=${shortlistedCount != null and shortlistedCount > 0 ? 'metric-trend-up' : 'metric-trend-neutral'})}">
+        </div>
+
+        <!-- Open Vacancies -->
+        <div th:replace="~{fragments/components :: metricCard(
+          title='Open Vacancies', 
+          value=${openJobsCount ?: 0}, 
+          description='Active openings matching skills', 
+          iconName='briefcase',
+          trendText='Hiring Now',
+          trendClass='metric-trend-up')}">
+        </div>
+
+        <!-- Profile Score -->
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Profile Completeness</span>
+            <div class="metric-icon-box">
+              <i data-lucide="check-circle-2" style="width: 16px; height: 16px;"></i>
+            </div>
+          </div>
+          <div class="metric-value" style="font-size: 1.5rem;" th:text="${profileScore + '%'}">80%</div>
+          <div class="metric-footer">
+            <div class="progress-ui w-100" style="height: 6px; margin-top: 4px;">
+              <div th:class="'progress-bar-ui ' + (${profileScore >= 80} ? 'progress-success' : 'progress-primary')" 
+                   th:style="'width: ' + ${profileScore} + '%;'"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Split Grid: 7 cols (Applications & Hot Jobs) + 5 cols (Profile & Tips) -->
+      <div class="row g-4">
+        
+        <!-- Left Column (7 cols) -->
+        <div class="col-xl-7 col-lg-7 d-flex flex-column gap-4">
+
+          <!-- Card 1: My Applications Status Tracker -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <div class="card-header-row">
+                <div>
+                  <h3 class="card-title-ui">Recent Job Applications</h3>
+                  <p class="card-desc-ui">Real-time status tracking of roles you have applied for</p>
+                </div>
+                <a href="/user/myapplications" class="btn-ui btn-ghost btn-sm">
+                  <span>View All</span>
+                  <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+              </div>
+            </div>
+            <div class="card-content-ui p-0">
+              <div class="table-responsive">
+                <table class="data-table-ui mb-0">
+                  <thead>
+                    <tr>
+                      <th>Position Title</th>
+                      <th>Applied Date</th>
+                      <th>Recruitment Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="app : ${recentApplications}">
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <div class="avatar-ui avatar-ui-sm avatar-purple">
+                            <i data-lucide="briefcase" style="width: 14px; height: 14px;"></i>
+                          </div>
+                          <div>
+                            <div class="fw-semibold text-dark" th:text="${app.title}">Software Engineer</div>
+                            <div class="text-muted" style="font-size: 0.75rem;" th:text="${'Application #' + app.id}">#1</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="text-muted" style="font-size: 0.85rem;" th:text="${app.applieddate ?: 'Recent'}">2026-10-27</span>
+                      </td>
+                      <td>
+                        <div th:replace="~{fragments/components :: statusBadge(status=${app.status ?: 'Applied'})}"></div>
+                      </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recentApplications)}">
+                      <td colspan="3" class="text-center py-4 text-muted">
+                        <div class="d-flex flex-column align-items-center py-2">
+                          <i data-lucide="file-question" style="width: 32px; height: 32px; color: var(--muted-foreground); margin-bottom: 0.5rem;"></i>
+                          <span class="fw-medium text-dark">No Applications Yet</span>
+                          <span style="font-size: 0.825rem; margin-bottom: 0.75rem;">You haven't submitted applications for any openings yet.</span>
+                          <a href="/user/viewjobs" class="btn-ui btn-default btn-sm">
+                            <i data-lucide="search" style="width: 14px; height: 14px;"></i>
+                            <span>Browse Open Roles</span>
+                          </a>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Recommended Openings (Hot Jobs) -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <div class="card-header-row">
+                <div>
+                  <h3 class="card-title-ui">Featured Opportunities</h3>
+                  <p class="card-desc-ui">Explore open career roles currently hiring across our teams</p>
+                </div>
+                <a href="/user/viewjobs" class="btn-ui btn-ghost btn-sm">
+                  <span>Explore All</span>
+                  <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+              </div>
+            </div>
+            <div class="card-content-ui">
+              <div class="d-flex flex-column gap-3">
+                <div th:each="job : ${openJobs}" class="p-3 border rounded bg-light d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3">
+                  <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                      <h4 class="fw-semibold text-dark mb-0" style="font-size: 0.975rem;" th:text="${job.title}">Senior Backend Engineer</h4>
+                      <span class="badge-ui badge-outline" style="font-size: 0.725rem;" th:text="${job.jobtype ?: 'Full Time'}">Full Time</span>
+                    </div>
+                    <div class="text-muted" style="font-size: 0.825rem;">
+                      <span th:text="${'Location: ' + (job.location ?: 'Remote / Hybrid')}">Remote</span>
+                      <span class="mx-1">•</span>
+                      <span th:text="${'Deadline: ' + (job.lastdate ?: 'Open')}">Deadline</span>
+                      <span class="mx-1">•</span>
+                      <span class="fw-semibold text-dark" th:text="${job.salary != null ? '$' + #numbers.formatDecimal(job.salary, 0, 'COMMA', 0, 'POINT') + ' / yr' : 'Competitive'}">$85,000 / yr</span>
+                    </div>
+                  </div>
+                  <div class="flex-shrink-0">
+                    <a th:href="@{'/user/applyjob/' + ${job.id}}" class="btn-ui btn-default btn-sm">
+                      <span>Apply Now</span>
+                      <i data-lucide="arrow-right" style="width: 13px; height: 13px;"></i>
+                    </a>
+                  </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(openJobs)}" class="text-center py-4 text-muted">
+                  No active job vacancies open at the moment. Please check back soon!
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column (5 cols) -->
+        <div class="col-xl-5 col-lg-5 d-flex flex-column gap-4">
+
+          <!-- Card 3: Talent Profile & Skills Dossier -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <div class="card-header-row">
+                <div>
+                  <h3 class="card-title-ui">Talent Profile &amp; Skills</h3>
+                  <p class="card-desc-ui">Your credentials visible to the hiring committee</p>
+                </div>
+                <a href="/user/viewprofile" class="btn-ui btn-ghost btn-sm" style="font-size: 0.8rem;">
+                  <span>Edit</span>
+                  <i data-lucide="edit-2" style="width: 12px; height: 12px;"></i>
+                </a>
+              </div>
+            </div>
+            <div class="card-content-ui">
+              <div class="d-flex flex-column gap-3">
+                <div class="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+                  <div>
+                    <span class="text-muted d-block" style="font-size: 0.75rem;">QUALIFICATION</span>
+                    <strong class="text-dark" style="font-size: 0.9rem;" th:text="${user != null and user.qualification != null and !user.qualification.isEmpty() ? user.qualification : 'Not specified'}">Degree</strong>
+                  </div>
+                  <div class="text-end">
+                    <span class="text-muted d-block" style="font-size: 0.75rem;">EXPERIENCE</span>
+                    <strong class="text-dark" style="font-size: 0.9rem;" th:text="${user != null and user.experience != null and !user.experience.isEmpty() ? user.experience : 'Fresher'}">0 Years</strong>
+                  </div>
+                </div>
+
+                <div>
+                  <span class="text-muted d-block mb-1" style="font-size: 0.8rem; font-weight: 600;">KEY TECHNICAL SKILLS</span>
+                  <div class="d-flex flex-wrap gap-1">
+                    <span th:if="${user != null and user.keyskill != null and !user.keyskill.isEmpty()}" 
+                          th:each="skill : ${#strings.arraySplit(user.keyskill, ',')}" 
+                          class="badge-ui badge-outline fw-medium" style="font-size: 0.775rem;" th:text="${skill.trim()}">
+                      Java
+                    </span>
+                    <span th:if="${user == null or user.keyskill == null or user.keyskill.isEmpty()}" class="text-muted" style="font-size: 0.8rem;">
+                      No skills added yet. Update your profile to get discovered!
+                    </span>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded border" style="background: #FAF5FF; border-color: #E9D5FF !important;">
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <i data-lucide="sparkles" style="width: 16px; height: 16px; color: #7E22CE;"></i>
+                    <strong style="color: #7E22CE; font-size: 0.875rem;">Profile Boost Tip</strong>
+                  </div>
+                  <p class="mb-0 text-muted" style="font-size: 0.8125rem; line-height: 1.45;">
+                    Profiles with verified skills and completed experience receive <strong>3x more interview invites</strong> from hiring managers.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Company Bulletins & Candidate Notices -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <h3 class="card-title-ui">Company Updates</h3>
+              <p class="card-desc-ui">Announcements from the talent acquisition team</p>
+            </div>
+            <div class="card-content-ui">
+              <div th:if="${not #lists.isEmpty(notices)}" class="d-flex flex-column gap-2">
+                <div th:each="n : ${notices}" class="p-2 border rounded bg-light" style="font-size: 0.85rem;">
+                  <div class="d-flex align-items-center justify-content-between mb-0.5">
+                    <strong class="text-dark" th:text="${n.title}">Notice</strong>
+                    <span class="text-muted" style="font-size: 0.725rem;" th:text="${n.postedDate}">Date</span>
+                  </div>
+                  <p class="text-muted mb-0 text-truncate" style="font-size: 0.8rem;" th:text="${n.content}">Details</p>
+                </div>
+              </div>
+              <div th:if="${#lists.isEmpty(notices)}" class="text-center py-3 text-muted" style="font-size: 0.85rem;">
+                No company announcements at this time.
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 5: Quick Candidate Actions -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <h3 class="card-title-ui">Candidate Quick Toolkit</h3>
+            </div>
+            <div class="card-content-ui pt-0">
+              <div class="d-flex flex-column gap-2">
+                <a href="/user/viewjobs" class="quick-action-pill justify-content-between">
+                  <div class="d-flex align-items-center gap-2">
+                    <i data-lucide="search" style="width: 16px; height: 16px; color: var(--primary);"></i>
+                    <span>Browse All Openings</span>
+                  </div>
+                  <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: var(--muted-foreground);"></i>
+                </a>
+
+                <a href="/user/giveresponse" class="quick-action-pill justify-content-between">
+                  <div class="d-flex align-items-center gap-2">
+                    <i data-lucide="message-circle" style="width: 16px; height: 16px; color: #7E22CE;"></i>
+                    <span>Contact Recruiting Team</span>
+                  </div>
+                  <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: var(--muted-foreground);"></i>
+                </a>
+
+                <a href="/user/changepwd" class="quick-action-pill justify-content-between">
+                  <div class="d-flex align-items-center gap-2">
+                    <i data-lucide="shield-check" style="width: 16px; height: 16px; color: #16A34A;"></i>
+                    <span>Account Security</span>
+                  </div>
+                  <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: var(--muted-foreground);"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

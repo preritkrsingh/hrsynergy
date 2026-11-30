@@ -1,0 +1,113 @@
+/**
+ * HR Synergy — Design Tokens
+ * 
+ * Palette:
+ * - Primary Blue: #2563EB (Buttons, active navigation, links, subtle gradient)
+ * - Navy: #0F172A (Sidebar, headings, primary text)
+ * - Background: #F8FAFC (Main page background)
+ * - White: #FFFFFF (Cards, tables, input fields)
+ * - Slate Gray: #64748B (Secondary text, labels, borders)
+ * - Success Green: #16A34A (Active employees, attendance, success states)
+ */
+:root {
+  /* Surfaces & Backgrounds */
+  --background: #F8FAFC;
+  --surface: #FFFFFF;
+  --card: #FFFFFF;
+  --card-foreground: #0F172A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0F172A;
+
+  /* Primary Typography (Navy) */
+  --foreground: #0F172A;
+  --headings: #0F172A;
+
+  /* Secondary Typography (Slate Gray) */
+  --muted-foreground: #64748B;
+  --muted-darker: #475569;
+  --muted: #F1F5F9;
+
+  /* Primary Blue Palette & Gradient */
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-foreground: #FFFFFF;
+  --primary-gradient: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  --primary-subtle: #EFF6FF;
+  --primary-border: #BFDBFE;
+
+  /* Secondary & Accents */
+  --secondary: #F1F5F9;
+  --secondary-hover: #E2E8F0;
+  --secondary-foreground: #0F172A;
+
+  --accent: #F1F5F9;
+  --accent-hover: #E2E8F0;
+  --accent-foreground: #2563EB;
+
+  /* Navy Sidebar Palette */
+  --sidebar-bg: #0F172A;
+  --sidebar-border: #1E293B;
+  --sidebar-text: #F8FAFC;
+  --sidebar-text-muted: #94A3B8;
+  --sidebar-title: #64748B;
+  --sidebar-hover-bg: #1E293B;
+  --sidebar-hover-text: #FFFFFF;
+  --sidebar-active-bg: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  --sidebar-active-text: #FFFFFF;
+  --sidebar-footer-bg: #0B1120;
+
+  /* Destructive */
+  --destructive: #EF4444;
+  --destructive-hover: #DC2626;
+  --destructive-foreground: #FFFFFF;
+
+  /* Borders & Inputs (Slate Gray tone) */
+  --border: #E2E8F0;
+  --border-subtle: #F1F5F9;
+  --input: #E2E8F0;
+  --input-focus: #2563EB;
+  --ring: #2563EB;
+
+  /* Status Colors (Success Green #16A34A) */
+  --status-approved-bg: #F0FDF4;
+  --status-approved-border: #BBF7D0;
+  --status-approved-fg: #15803D;
+  --status-approved-dot: #16A34A;
+
+  --status-pending-bg: #FFFBEB;
+  --status-pending-border: #FDE68A;
+  --status-pending-fg: #B45309;
+  --status-pending-dot: #D97706;
+
+  --status-rejected-bg: #FEF2F2;
+  --status-rejected-border: #FECACA;
+  --status-rejected-fg: #B91C1C;
+  --status-rejected-dot: #DC2626;
+
+  --status-info-bg: #EFF6FF;
+  --status-info-border: #BFDBFE;
+  --status-info-fg: #1D4ED8;
+  --status-info-dot: #2563EB;
+
+  /* Radius */
+  --radius-sm: 0.25rem;  /* 4px */
+  --radius: 0.375rem;     /* 6px */
+  --radius-md: 0.5rem;    /* 8px */
+  --radius-lg: 0.75rem;   /* 12px */
+  --radius-full: 9999px;
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Elevation / Shadows */
+  --shadow-none: none;
+  --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(15 23 42 / 0.08), 0 1px 2px -1px rgb(15 23 42 / 0.06);
+  --shadow: 0 4px 6px -1px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.06);
+  --shadow-dropdown: 0 10px 15px -3px rgb(15 23 42 / 0.1), 0 4px 6px -4px rgb(15 23 42 / 0.05);
+
+  /* Layout dimensions */
+  --sidebar-width: 260px;
+  --topbar-height: 58px;
+}

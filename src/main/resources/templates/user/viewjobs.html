@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Internal Career Openings — Employee Self-Service</title>
+</head>
+<body>
+
+  <div th:replace="~{user/userbase :: html}" th:with="activeTab='jobs', pageTitle='Internal Career Openings'">
+    <div th:fragment="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header-title">Internal Career Opportunities</h1>
+          <p class="page-header-desc">Explore open positions across departments and apply directly with your personnel profile.</p>
+        </div>
+        <div class="page-header-actions">
+          <a href="/user/myapplications" class="btn-ui btn-outline btn-sm">
+            <i data-lucide="file-text" style="width: 14px; height: 14px;"></i>
+            <span>My Submitted Applications</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div th:each="job : ${jinfo}" class="col-md-6 col-lg-4">
+          <div class="card-ui h-100">
+            <div class="card-header-ui">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <span class="badge-ui badge-outline" th:text="${job.jobtype}">Full Time</span>
+                <span class="text-muted" style="font-size: 0.75rem;" th:text="${job.location}">Remote</span>
+              </div>
+              <h3 class="card-title-ui fs-6" th:text="${job.title}">Position Title</h3>
+              <div class="fw-semibold text-dark" style="font-size: 0.875rem;" th:text="${job.salary != null ? '$' + #numbers.formatDecimal(job.salary, 0, 'COMMA', 0, 'POINT') + ' / yr' : 'Competitive'}">$85,000 / yr</div>
+            </div>
+            <div class="card-content-ui pt-0">
+              <p class="text-muted mb-3" style="font-size: 0.8125rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;" th:text="${job.description}">
+                Role description...
+              </p>
+              <div class="text-muted" style="font-size: 0.75rem;">
+                Deadline: <strong class="text-dark" th:text="${job.lastdate}">2026-11-30</strong>
+              </div>
+            </div>
+            <div class="card-footer-ui">
+              <a th:href="@{'/user/apply/' + ${job.id}}" class="btn-ui btn-default btn-sm w-100">
+                <i data-lucide="send" style="width: 13px; height: 13px;"></i>
+                <span>Apply for Position</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(jinfo)}" class="col-12">
+          <div class="card-ui">
+            <div th:replace="~{fragments/components :: emptyState(
+              iconName='briefcase', 
+              title='No open positions at this time', 
+              desc='Check back later for internal promotion and department transfer requisitions.')}">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

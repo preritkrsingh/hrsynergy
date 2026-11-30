@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+  <!-- ==================== ALERT MESSAGES ==================== -->
+  <div th:fragment="alertMessages">
+    <div th:if="${msg}" class="alert-ui alert-success-ui">
+      <i data-lucide="check-circle-2" style="width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px;"></i>
+      <div style="flex: 1;">
+        <span th:text="${msg}">Operation completed successfully.</span>
+      </div>
+      <button type="button" class="btn-ui btn-ghost btn-sm" onclick="this.parentElement.remove()" style="padding: 0; width: 20px; height: 20px;">
+        <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+      </button>
+    </div>
+
+    <div th:if="${error}" class="alert-ui alert-danger-ui">
+      <i data-lucide="alert-circle" style="width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px;"></i>
+      <div style="flex: 1;">
+        <span th:text="${error}">An error occurred. Please review and try again.</span>
+      </div>
+      <button type="button" class="btn-ui btn-ghost btn-sm" onclick="this.parentElement.remove()" style="padding: 0; width: 20px; height: 20px;">
+        <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE HEADER ==================== -->
+  <div th:fragment="pageHeader" class="page-header">
+    <div>
+      <div th:if="${parentName}" class="breadcrumb-trail" style="margin-bottom: 0.375rem;">
+        <a th:href="${parentUrl}" th:text="${parentName}">Dashboard</a>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current" th:text="${title}">Current Page</span>
+      </div>
+      <h1 class="page-header-title" th:text="${title}">Page Title</h1>
+      <p class="page-header-desc" th:if="${desc}" th:text="${desc}">Description of the current screen.</p>
+    </div>
+  </div>
+
+  <!-- ==================== METRIC CARD ==================== -->
+  <div th:fragment="metricCard" class="metric-card">
+    <div class="metric-header">
+      <span class="metric-title" th:text="${title}">Metric Title</span>
+      <div class="metric-icon-box">
+        <i th:attr="data-lucide=${iconName}" style="width: 16px; height: 16px;"></i>
+      </div>
+    </div>
+    <div class="metric-value" th:text="${value}">0</div>
+    <div class="metric-footer" th:if="${description != null or trendText != null}">
+      <span th:if="${trendText != null}" th:class="'metric-trend ' + (${trendClass} ?: 'metric-trend-up')" style="margin-right: 0.35rem;">
+        <span th:text="${trendText}">+0%</span>
+      </span>
+      <span th:if="${description != null}" th:text="${description}">Updated in real time</span>
+    </div>
+  </div>
+
+  <!-- ==================== DEPARTMENT BADGE ==================== -->
+  <span th:fragment="deptBadge" 
+        th:class="'dept-pill ' + 
+                 (${dept == 'IT' or dept == 'Engineering' or dept == 'Technology'} ? 'dept-pill-it' : 
+                 (${dept == 'HR' or dept == 'Human Resources'} ? 'dept-pill-hr' : 
+                 (${dept == 'Finance' or dept == 'Accounting'} ? 'dept-pill-finance' : 
+                 (${dept == 'Sales' or dept == 'Marketing'} ? 'dept-pill-sales' : 'dept-pill-ops'))))"
+        th:text="${dept ?: 'General'}">
+    Department
+  </span>
+
+  <!-- ==================== STATUS BADGE ==================== -->
+  <span th:fragment="statusBadge" 
+        th:class="'badge-ui ' + 
+                 (${status == 'APPROVED' or status == 'ACTIVE' or status == 'PRESENT' or status == 'Shortlist' or status == 'Select'} ? 'badge-approved' : 
+                 (${status == 'PENDING' or status == 'APPLIED' or status == 'Applied'} ? 'badge-pending' : 
+                 (${status == 'REJECTED' or status == 'INACTIVE' or status == 'ABSENT' or status == 'Reject'} ? 'badge-rejected' : 'badge-secondary')))">
+    <span class="badge-dot"></span>
+    <span th:text="${status}">STATUS</span>
+  </span>
+
+  <!-- ==================== EMPTY STATE ==================== -->
+  <div th:fragment="emptyState" class="empty-state-ui">
+    <div class="empty-state-icon">
+      <i th:attr="data-lucide=${iconName}" style="width: 20px; height: 20px;"></i>
+    </div>
+    <h3 class="empty-state-title" th:text="${title}">No records found</h3>
+    <p class="empty-state-desc" th:text="${desc}">There are currently no items available to display.</p>
+    <a th:if="${actionUrl != null and actionUrl != ''}" th:href="${actionUrl}" class="btn-ui btn-default btn-sm" style="margin-top: 0.5rem;" th:text="${actionText}">
+      Create New
+    </a>
+  </div>
+
+</body>
+</html>

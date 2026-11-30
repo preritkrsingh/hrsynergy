@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Leave Application &amp; History — Employee Self-Service</title>
+</head>
+<body>
+
+  <div th:replace="~{user/userbase :: html}" th:with="activeTab='leaves', pageTitle='Leave Application &amp; History'">
+    <div th:fragment="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header-title">Leave Application &amp; History</h1>
+          <p class="page-header-desc">Submit new time-off requests and track the operational approval status from HR.</p>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        
+        <!-- Application Form Card -->
+        <div class="col-lg-5">
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <h3 class="card-title-ui">Apply for Time Off</h3>
+              <p class="card-desc-ui">Provide leave category, date interval, and primary justification.</p>
+            </div>
+            
+            <form action="/user/leaves/apply" method="post" class="card-content-ui">
+              <div class="form-group-ui mb-3">
+                <label class="label-ui">Leave Category *</label>
+                <select name="leaveType" class="select-ui" required>
+                  <option value="Casual Leave">Casual Leave (Personal / Urgent)</option>
+                  <option value="Sick Leave">Sick Leave (Medical Recovery)</option>
+                  <option value="Earned / Annual Leave">Earned / Annual Leave (Vacation)</option>
+                  <option value="Maternity / Paternity">Maternity / Paternity</option>
+                  <option value="Bereavement Leave">Bereavement Leave</option>
+                </select>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-6 form-group-ui">
+                  <label class="label-ui">Start Date *</label>
+                  <input type="date" name="startDate" class="input-ui" required>
+                </div>
+                <div class="col-6 form-group-ui">
+                  <label class="label-ui">End Date *</label>
+                  <input type="date" name="endDate" class="input-ui" required>
+                </div>
+              </div>
+
+              <div class="form-group-ui mb-3">
+                <label class="label-ui">Reason / Purpose of Absence *</label>
+                <textarea name="reason" rows="3" class="textarea-ui" placeholder="Briefly specify context for departmental planning..." required></textarea>
+              </div>
+
+              <div class="d-flex justify-content-end pt-2 border-top">
+                <button type="submit" class="btn-ui btn-default btn-sm w-100">
+                  <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                  <span>Submit Leave Application</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Leave Policy Card -->
+        <div class="col-lg-7">
+          <div class="card-ui h-100">
+            <div class="card-header-ui">
+              <h3 class="card-title-ui">Leave Balances &amp; Guidelines</h3>
+              <p class="card-desc-ui">Standard annual entitlements for staff members</p>
+            </div>
+            <div class="card-content-ui">
+              <div class="row g-3 mb-4">
+                <div class="col-sm-4">
+                  <div class="p-3 border rounded bg-light text-center">
+                    <span class="text-muted d-block" style="font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em;">CASUAL LEAVE</span>
+                    <div class="fw-bold fs-5 text-dark my-1" th:text="${casualAvailable + ' / 12 Days'}">12 / 12 Days</div>
+                    <span class="text-muted" style="font-size: 0.8rem;" th:text="${casualUsed + ' Days Consumed'}">0 Days Consumed</span>
+                  </div>
+                </div>
+                <div class="col-sm-4">
+                  <div class="p-3 border rounded bg-light text-center">
+                    <span class="text-muted d-block" style="font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em;">SICK LEAVE</span>
+                    <div class="fw-bold fs-5 text-dark my-1" th:text="${sickAvailable + ' / 10 Days'}">10 / 10 Days</div>
+                    <span class="text-muted" style="font-size: 0.8rem;" th:text="${sickUsed + ' Days Consumed'}">0 Days Consumed</span>
+                  </div>
+                </div>
+                <div class="col-sm-4">
+                  <div class="p-3 border rounded bg-light text-center">
+                    <span class="text-muted d-block" style="font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em;">EARNED LEAVE</span>
+                    <div class="fw-bold fs-5 text-dark my-1" th:text="${earnedAvailable + ' / 15 Days'}">15 / 15 Days</div>
+                    <span class="text-muted" style="font-size: 0.8rem;" th:text="${earnedUsed + ' Days Consumed'}">0 Days Consumed</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="font-size: 0.9rem; color: var(--muted-foreground); line-height: 1.6;">
+                <p class="mb-2">&bull; Submit planned vacation leaves at least 3 business days in advance.</p>
+                <p class="mb-0">&bull; Once approved, leave dates will automatically synchronize with your monthly payroll and attendance register.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- My Leave Requests History Table -->
+      <div class="card-ui">
+        <div class="card-header-ui">
+          <div class="card-header-row">
+            <div>
+              <h3 class="card-title-ui">My Leave Request Log</h3>
+              <p class="card-desc-ui">Historical record of all your submitted leave requests</p>
+            </div>
+            <span class="badge-ui badge-outline" th:text="${#lists.size(myLeaves) + ' requests'}">0 requests</span>
+          </div>
+        </div>
+        <div class="card-content-ui p-0">
+          <div class="table-responsive">
+            <table class="data-table-ui">
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Leave Type</th>
+                  <th>Date Range</th>
+                  <th>Days</th>
+                  <th>Reason</th>
+                  <th>HR Decision / Remarks</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="leave : ${myLeaves}">
+                  <td>
+                    <span class="badge-ui badge-outline" th:text="${'#LR-' + leave.id}">#LR-1</span>
+                  </td>
+                  <td>
+                    <span class="badge-ui badge-outline" th:text="${leave.leaveType}">Casual</span>
+                  </td>
+                  <td>
+                    <div class="fw-medium">
+                      <span th:text="${leave.startDate}">2026-10-28</span> &rarr; <span th:text="${leave.endDate}">2026-10-29</span>
+                    </div>
+                  </td>
+                  <td class="fw-medium" th:text="${leave.totalDays + ' d'}">2 d</td>
+                  <td>
+                    <div style="max-width: 200px; font-size: 0.9rem; white-space: normal; line-height: 1.4;" th:text="${leave.reason}">
+                      Reason
+                    </div>
+                  </td>
+                  <td>
+                    <span th:if="${leave.adminRemarks}" class="text-muted" style="font-size: 0.85rem;" th:text="${leave.adminRemarks}">Approved by HR</span>
+                    <span th:if="${leave.adminRemarks == null}" class="text-muted" style="font-size: 0.85rem;">Pending review</span>
+                  </td>
+                  <td>
+                    <div th:replace="~{fragments/components :: statusBadge(status=${leave.status})}"></div>
+                  </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(myLeaves)}">
+                  <td colspan="7">
+                    <div th:replace="~{fragments/components :: emptyState(
+                      iconName='calendar-off', 
+                      title='No leave requests submitted', 
+                      desc='Use the application form above to request time off.')}">
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

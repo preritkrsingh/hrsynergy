@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>My Job Applications — Employee Self-Service</title>
+</head>
+<body>
+
+  <div th:replace="~{user/userbase :: html}" th:with="activeTab='applications', pageTitle='My Job Applications'">
+    <div th:fragment="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header-title">My Job Applications</h1>
+          <p class="page-header-desc">Track status and review stage outcomes for internal job postings you applied for.</p>
+        </div>
+        <div class="page-header-actions">
+          <a href="/user/viewjobs" class="btn-ui btn-default btn-sm">
+            <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+            <span>Browse More Roles</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table-ui">
+          <thead>
+            <tr>
+              <th>App ID</th>
+              <th>Position Title</th>
+              <th>Submission Date</th>
+              <th>Status / Stage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="app : ${myApplications}">
+              <td>
+                <span class="badge-ui badge-outline" th:text="${'#APP-' + app.id}">#APP-1</span>
+              </td>
+              <td>
+                <div class="fw-semibold" th:text="${app.title}">Senior Engineer</div>
+                <div class="text-muted" style="font-size: 0.75rem; max-width: 350px; line-height: 1.3;" th:text="${app.description}">Description...</div>
+              </td>
+              <td class="text-muted" th:text="${app.applieddate}">27/10/2026</td>
+              <td>
+                <div th:replace="~{fragments/components :: statusBadge(status=${app.status})}"></div>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(myApplications)}">
+              <td colspan="4">
+                <div th:replace="~{fragments/components :: emptyState(
+                  iconName='file-text', 
+                  title='No applications submitted yet', 
+                  desc='You have not applied for any internal job openings.', 
+                  actionUrl='/user/viewjobs', 
+                  actionText='Browse Career Board')}">
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

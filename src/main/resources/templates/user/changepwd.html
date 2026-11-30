@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Security Settings — Employee Self-Service</title>
+</head>
+<body>
+
+  <div th:replace="~{user/userbase :: html}" th:with="activeTab='security', pageTitle='Security Settings'">
+    <div th:fragment="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header-title">Security &amp; Password</h1>
+          <p class="page-header-desc">Manage authentication credentials for your personnel self-service account.</p>
+        </div>
+      </div>
+
+      <div class="card-ui" style="max-width: 500px;">
+        <div class="card-header-ui">
+          <h3 class="card-title-ui">Change Account Password</h3>
+          <p class="card-desc-ui">Enter your current password to verify your identity.</p>
+        </div>
+        
+        <form action="/user/changepwd" method="post" class="card-content-ui">
+          <div class="form-group-ui mb-3">
+            <label class="label-ui">Current Password *</label>
+            <input type="password" name="oldpassword" class="input-ui" required>
+          </div>
+
+          <div class="form-group-ui mb-3">
+            <label class="label-ui">New Password *</label>
+            <input type="password" name="newpassword" class="input-ui" required>
+            <div class="form-hint">Must be at least 6 characters long.</div>
+          </div>
+
+          <div class="form-group-ui mb-3">
+            <label class="label-ui">Confirm New Password *</label>
+            <input type="password" name="confirmpassword" class="input-ui" required>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+            <button type="submit" class="btn-ui btn-default btn-sm w-100">
+              <i data-lucide="shield-check" style="width: 14px; height: 14px;"></i>
+              <span>Update Password</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

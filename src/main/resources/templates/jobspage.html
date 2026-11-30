@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Careers &amp; Opportunities — HR Synergy</title>
+</head>
+<body>
+
+  <div th:replace="~{base :: html}">
+    <div th:fragment="content">
+
+      <div class="container py-5" style="max-width: 1100px;">
+        
+        <div class="text-center mb-5">
+          <span class="badge-ui badge-secondary mb-2">CAREERS &amp; VACANCIES</span>
+          <h1 style="font-size: 2.25rem; font-weight: 700; letter-spacing: -0.03em;">Join our growing team</h1>
+          <p class="text-muted mx-auto" style="max-width: 540px; font-size: 0.9375rem;">
+            Explore open opportunities across engineering, product, operations, and leadership.
+          </p>
+
+          <!-- Search Bar -->
+          <div class="search-input-box mx-auto mt-4" style="max-width: 480px;">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="client-job-search" class="input-ui" placeholder="Search by job title or keyword..." oninput="filterJobs(this.value)">
+          </div>
+        </div>
+
+        <!-- Openings Grid -->
+        <div class="row g-4" id="jobs-container">
+          <div th:each="job : ${jobs}" class="col-md-6 job-card-item">
+            <div class="card-ui h-100">
+              <div class="card-header-ui">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <span class="badge-ui badge-outline" th:text="${job.jobtype}">Full Time</span>
+                  <span class="text-muted" style="font-size: 0.75rem;" th:text="${job.location}">Remote</span>
+                </div>
+                <h3 class="card-title-ui fs-5 job-title" th:text="${job.title}">Position Title</h3>
+                <div class="fw-semibold text-dark" style="font-size: 0.9375rem;" th:text="${job.salary != null ? '$' + #numbers.formatDecimal(job.salary, 0, 'COMMA', 0, 'POINT') + ' / yr' : 'Competitive'}">$95,000 / yr</div>
+              </div>
+              <div class="card-content-ui pt-0">
+                <p class="text-muted mb-3 job-desc" style="font-size: 0.8125rem; line-height: 1.5;" th:text="${job.description}">
+                  Role responsibilities...
+                </p>
+                <div class="d-flex align-items-center justify-content-between p-2 rounded bg-light" style="font-size: 0.75rem;">
+                  <span class="text-muted">Deadline:</span>
+                  <strong class="text-dark" th:text="${job.lastdate}">2026-11-30</strong>
+                </div>
+              </div>
+              <div class="card-footer-ui">
+                <a th:if="${session.user != null}" th:href="@{'/user/apply/' + ${job.id}}" class="btn-ui btn-default btn-sm w-100">
+                  <span>Submit Application</span>
+                </a>
+                <a th:if="${session.user == null}" href="/login" class="btn-ui btn-default btn-sm w-100">
+                  <span>Sign In to Apply</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div th:if="${#lists.isEmpty(jobs)}" class="col-12">
+            <div class="card-ui">
+              <div th:replace="~{fragments/components :: emptyState(
+                iconName='briefcase', 
+                title='No active job requisitions', 
+                desc='All current openings have been filled. Please check back later.')}">
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <script>
+        function filterJobs(term) {
+          const query = term.toLowerCase().trim();
+          document.querySelectorAll('.job-card-item').forEach(function(el) {
+            const title = el.querySelector('.job-title').textContent.toLowerCase();
+            const desc = el.querySelector('.job-desc').textContent.toLowerCase();
+            el.style.display = (title.includes(query) || desc.includes(query)) ? '' : 'none';
+          });
+        }
+      </script>
+
+    </div>
+  </div>
+
+</body>
+</html>

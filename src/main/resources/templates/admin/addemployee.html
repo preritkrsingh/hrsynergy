@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Employee — HR Administration</title>
+</head>
+<body>
+
+  <div th:replace="~{admin/adminbase :: html}" th:with="activeTab='employees', pageTitle='Add Employee'">
+    <div th:fragment="content">
+
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb-trail" style="margin-bottom: 0.375rem;">
+            <a href="/admin/employees">Employees</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">New Profile</span>
+          </div>
+          <h1 class="page-header-title">Onboard New Employee</h1>
+          <p class="page-header-desc">Enter personnel details, organizational assignment, and default system credentials.</p>
+        </div>
+        <div class="page-header-actions">
+          <a href="/admin/employees" class="btn-ui btn-outline btn-sm">
+            <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i>
+            <span>Back to Directory</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="card-ui" style="max-width: 900px;">
+        <div class="card-header-ui">
+          <h3 class="card-title-ui">Personnel &amp; Job Specification</h3>
+          <p class="card-desc-ui">All fields marked with an asterisk (*) are required for account creation.</p>
+        </div>
+        
+        <form action="/admin/employees/add" method="post" class="card-content-ui">
+          <div class="row g-3">
+            
+            <!-- Full Name -->
+            <div class="col-md-6 form-group-ui">
+              <label class="label-ui">Full Name *</label>
+              <input type="text" name="name" class="input-ui" placeholder="e.g. Eleanor Vance" required>
+            </div>
+
+            <!-- Email Address -->
+            <div class="col-md-6 form-group-ui">
+              <label class="label-ui">Corporate Email *</label>
+              <input type="email" name="emailaddress" class="input-ui" placeholder="eleanor.vance@hrsynergy.com" required>
+            </div>
+
+            <!-- Contact Number -->
+            <div class="col-md-4 form-group-ui">
+              <label class="label-ui">Phone Number</label>
+              <input type="tel" name="contactno" class="input-ui" placeholder="+1 (555) 000-0000">
+            </div>
+
+            <!-- Gender -->
+            <div class="col-md-4 form-group-ui">
+              <label class="label-ui">Gender</label>
+              <select name="gender" class="select-ui">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Non-Binary">Non-Binary</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+
+            <!-- Employee Code -->
+            <div class="col-md-4 form-group-ui">
+              <label class="label-ui">Employee ID / Code</label>
+              <input type="text" name="employeeCode" class="input-ui" placeholder="e.g. EMP-104">
+            </div>
+
+            <!-- Department -->
+            <div class="col-md-4 form-group-ui">
+              <label class="label-ui">Department *</label>
+              <input type="text" name="department" class="input-ui" placeholder="e.g. Engineering, Sales, HR" required>
+            </div>
+
+            <!-- Designation -->
+            <div class="col-md-4 form-group-ui">
+              <label class="label-ui">Designation / Role Title *</label>
+              <input type="text" name="designation" class="input-ui" placeholder="e.g. Senior Software Engineer" required>
+            </div>
+
+            <!-- Salary -->
+            <div class="col-md-4 form-group-ui">
+              <label class="label-ui">Annual Salary ($)</label>
+              <input type="number" step="0.01" name="salary" class="input-ui" placeholder="75000">
+            </div>
+
+            <!-- System Role -->
+            <div class="col-md-4 form-group-ui">
+              <label class="label-ui">System Access Role</label>
+              <select name="role" class="select-ui">
+                <option value="ROLE_EMPLOYEE">Standard Employee (Self-Service)</option>
+                <option value="ROLE_HR">HR Specialist</option>
+                <option value="ROLE_ADMIN">System Administrator</option>
+              </select>
+            </div>
+
+            <!-- Joining Date -->
+            <div class="col-md-4 form-group-ui">
+              <label class="label-ui">Date of Joining</label>
+              <input type="date" name="joiningDate" class="input-ui">
+            </div>
+
+            <!-- Initial Password -->
+            <div class="col-md-4 form-group-ui">
+              <label class="label-ui">Default Password</label>
+              <input type="password" name="password" class="input-ui" placeholder="Default: emp123">
+            </div>
+
+            <!-- Qualification -->
+            <div class="col-md-6 form-group-ui">
+              <label class="label-ui">Highest Qualification</label>
+              <input type="text" name="qualification" class="input-ui" placeholder="e.g. B.Tech Computer Science">
+            </div>
+
+            <!-- Experience -->
+            <div class="col-md-6 form-group-ui">
+              <label class="label-ui">Prior Experience</label>
+              <input type="text" name="experience" class="input-ui" placeholder="e.g. 4 Years in Web Systems">
+            </div>
+
+            <!-- Skills -->
+            <div class="col-12 form-group-ui">
+              <label class="label-ui">Key Skills &amp; Competencies</label>
+              <input type="text" name="keyskill" class="input-ui" placeholder="e.g. Java, Spring Boot, MySQL, REST APIs">
+            </div>
+
+            <!-- Address -->
+            <div class="col-12 form-group-ui">
+              <label class="label-ui">Residential Address</label>
+              <textarea name="address" rows="2" class="textarea-ui" placeholder="Full residential street, city, state"></textarea>
+            </div>
+
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a href="/admin/employees" class="btn-ui btn-ghost btn-sm">Cancel</a>
+            <button type="submit" class="btn-ui btn-default btn-sm">
+              <i data-lucide="check" style="width: 14px; height: 14px;"></i>
+              <span>Save &amp; Onboard Employee</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

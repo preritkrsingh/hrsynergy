@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Company Bulletins — Employee Self-Service</title>
+</head>
+<body>
+
+  <div th:replace="~{user/userbase :: html}" th:with="activeTab='events', pageTitle='Company Bulletins'">
+    <div th:fragment="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header-title">Company Bulletins &amp; Events</h1>
+          <p class="page-header-desc">Official company-wide circulars, holiday calendars, and executive announcements.</p>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div th:each="n : ${notices}" class="col-md-6 col-lg-4">
+          <div class="card-ui h-100">
+            <div class="card-header-ui">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <span class="badge-ui badge-secondary" th:text="${n.category ?: 'GENERAL'}">NOTICE</span>
+                <span class="text-muted" style="font-size: 0.75rem;" th:text="${n.postedDate}">2026-10-27</span>
+              </div>
+              <h3 class="card-title-ui fs-6" th:text="${n.title}">Notice Title</h3>
+            </div>
+            <div class="card-content-ui pt-0">
+              <p class="text-muted mb-3" style="font-size: 0.8125rem; line-height: 1.5;" th:text="${n.content}">
+                Content...
+              </p>
+              <div th:if="${n.eventDate != null and not #strings.isEmpty(n.eventDate)}" class="p-2 rounded bg-light d-flex align-items-center gap-2" style="font-size: 0.75rem;">
+                <i data-lucide="calendar" style="width: 14px; height: 14px; color: var(--muted-foreground);"></i>
+                <span>Effective / Event Date: <strong class="text-dark" th:text="${n.eventDate}">2026-11-01</strong></span>
+              </div>
+            </div>
+            <div class="card-footer-ui">
+              <span class="text-muted" style="font-size: 0.75rem;" th:text="${'Posted by: ' + (n.postedBy ?: 'HR Administration')}">HR Ops</span>
+            </div>
+          </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(notices)}" class="col-12">
+          <div class="card-ui">
+            <div th:replace="~{fragments/components :: emptyState(
+              iconName='bell-off', 
+              title='No active company bulletins', 
+              desc='All corporate notices and event announcements will be posted here.')}">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Attendance &amp; Punch Clock — Employee Self-Service</title>
+</head>
+<body>
+
+  <div th:replace="~{user/userbase :: html}" th:with="activeTab='attendance', pageTitle='Attendance &amp; Punch Clock'">
+    <div th:fragment="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header-title">Attendance &amp; Punch Clock</h1>
+          <p class="page-header-desc">Record daily shift check-ins and inspect past punch history.</p>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        
+        <!-- Live Shift Action Card -->
+        <div class="col-lg-5">
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <h3 class="card-title-ui">Daily Punch Terminal</h3>
+                  <p class="card-desc-ui" th:text="${todayDate}">2026-10-27</p>
+                </div>
+                <div>
+                  <span th:if="${todayAttendance == null}" class="badge-ui badge-outline">Shift Not Started</span>
+                  <span th:if="${todayAttendance != null and todayAttendance.checkOutTime == null}" class="badge-ui badge-approved">Shift Active</span>
+                  <span th:if="${todayAttendance != null and todayAttendance.checkOutTime != null}" class="badge-ui badge-secondary">Shift Completed</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-content-ui">
+              <!-- Live Clock -->
+              <div class="text-center p-3 mb-3 bg-light rounded">
+                <span class="text-muted" style="font-size: 0.75rem;">CURRENT TIME</span>
+                <div class="clock-display-box justify-content-center">
+                  <span id="live-clock-time" class="clock-digits" style="font-size: 2.5rem;">09:00:00</span>
+                  <span id="live-clock-ampm" class="clock-ampm">AM</span>
+                </div>
+              </div>
+
+              <!-- Shift Timestamps -->
+              <div class="row g-2 mb-3 text-center" style="font-size: 0.8125rem;">
+                <div class="col-6 p-2 border rounded">
+                  <div class="text-muted">Clocked In</div>
+                  <div class="fw-bold fs-6 text-dark" th:text="${todayAttendance != null ? todayAttendance.checkInTime : '—'}">—</div>
+                </div>
+                <div class="col-6 p-2 border rounded">
+                  <div class="text-muted">Clocked Out</div>
+                  <div class="fw-bold fs-6 text-dark" th:text="${todayAttendance != null and todayAttendance.checkOutTime != null ? todayAttendance.checkOutTime : '—'}">—</div>
+                </div>
+              </div>
+
+              <!-- Buttons -->
+              <div class="d-flex gap-2">
+                <form th:if="${todayAttendance == null}" action="/user/attendance/checkin" method="post" class="w-100">
+                  <button type="submit" class="btn-ui btn-default btn-sm w-100 py-2">
+                    <i data-lucide="log-in" style="width: 16px; height: 16px;"></i>
+                    <span>Clock In for Shift</span>
+                  </button>
+                </form>
+
+                <form th:if="${todayAttendance != null and todayAttendance.checkOutTime == null}" action="/user/attendance/checkout" method="post" class="w-100">
+                  <button type="submit" class="btn-ui btn-outline btn-sm w-100 py-2">
+                    <i data-lucide="log-out" style="width: 16px; height: 16px;"></i>
+                    <span>Clock Out</span>
+                  </button>
+                </form>
+
+                <div th:if="${todayAttendance != null and todayAttendance.checkOutTime != null}" class="w-100 text-center text-muted" style="font-size: 0.8125rem; padding: 0.5rem 0;">
+                  <i data-lucide="check" style="width: 14px; height: 14px; color: var(--status-approved-fg);"></i>
+                  <span>You have completed your shift for today.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance Overview Info -->
+        <div class="col-lg-7">
+          <div class="card-ui h-100">
+            <div class="card-header-ui">
+              <h3 class="card-title-ui">Attendance Guidelines</h3>
+              <p class="card-desc-ui">Company shift policies and timestamp regulations</p>
+            </div>
+            <div class="card-content-ui" style="font-size: 0.8125rem; line-height: 1.6;">
+              <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                <li class="d-flex align-items-start gap-2">
+                  <i data-lucide="info" style="width: 16px; height: 16px; color: var(--muted-foreground); flex-shrink: 0; margin-top: 2px;"></i>
+                  <span>Standard shift timings are scheduled from <strong>09:00 AM</strong> to <strong>06:00 PM</strong>.</span>
+                </li>
+                <li class="d-flex align-items-start gap-2">
+                  <i data-lucide="info" style="width: 16px; height: 16px; color: var(--muted-foreground); flex-shrink: 0; margin-top: 2px;"></i>
+                  <span>Check-in and check-out timestamps are automatically logged against your personnel account in the database.</span>
+                </li>
+                <li class="d-flex align-items-start gap-2">
+                  <i data-lucide="info" style="width: 16px; height: 16px; color: var(--muted-foreground); flex-shrink: 0; margin-top: 2px;"></i>
+                  <span>For missed punches or retro-adjustments, please contact your departmental HR administrator.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Attendance History Log Table -->
+      <div class="card-ui">
+        <div class="card-header-ui">
+          <div class="card-header-row">
+            <div>
+              <h3 class="card-title-ui">My Punch History</h3>
+              <p class="card-desc-ui">Complete chronological log of your past check-in sessions</p>
+            </div>
+            <span class="badge-ui badge-outline" th:text="${#lists.size(attendanceHistory) + ' records'}">0 records</span>
+          </div>
+        </div>
+        <div class="card-content-ui p-0">
+          <div class="table-responsive">
+            <table class="data-table-ui">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Clock In</th>
+                  <th>Clock Out</th>
+                  <th>Duration</th>
+                  <th>Remarks</th>
+                  <th>Shift Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="att : ${attendanceHistory}">
+                  <td class="fw-medium" th:text="${att.date}">2026-10-27</td>
+                  <td>
+                    <span class="badge-ui badge-outline" th:text="${att.checkInTime}">09:00:00</span>
+                  </td>
+                  <td>
+                    <span th:if="${att.checkOutTime != null}" class="badge-ui badge-outline" th:text="${att.checkOutTime}">18:00:00</span>
+                    <span th:if="${att.checkOutTime == null}" class="badge-ui badge-pending">Active</span>
+                  </td>
+                  <td>
+                    <span class="badge-ui badge-outline" th:text="${att.duration}">8h 0m</span>
+                  </td>
+                  <td class="text-muted" style="font-size: 0.75rem;" th:text="${att.remarks ?: 'Self check-in'}">Self check-in</td>
+                  <td>
+                    <div th:replace="~{fragments/components :: statusBadge(status=${att.status ?: 'PRESENT'})}"></div>
+                  </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(attendanceHistory)}">
+                  <td colspan="6" class="text-center py-4 text-muted" style="font-size: 0.8125rem;">
+                    No attendance records found. Use the terminal above to clock in.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+
+
+    </div>
+  </div>
+
+</body>
+</html>

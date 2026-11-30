@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign In — HR Synergy</title>
+</head>
+<body>
+
+  <div th:replace="~{base :: html}">
+    <div th:fragment="content">
+
+      <div class="auth-page-wrapper">
+        <div class="auth-card">
+          <div class="auth-header">
+            <div class="auth-brand-badge">
+              <i data-lucide="layers" style="width: 20px; height: 20px;"></i>
+            </div>
+            <h1 class="auth-title">Welcome back</h1>
+            <p class="auth-subtitle">Sign in to your HR Synergy employee or administrative account.</p>
+          </div>
+
+          <!-- Alert message -->
+          <div th:if="${msg}" class="alert-ui alert-danger-ui mb-3">
+            <i data-lucide="alert-circle" style="width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px;"></i>
+            <span th:text="${msg}">Invalid credentials</span>
+          </div>
+
+          <!-- 1-Click Evaluation Filler -->
+          <div class="demo-credentials-banner">
+            <div>
+              <div class="fw-semibold text-dark">Demo Access Portals</div>
+              <div class="text-muted" style="font-size: 0.8125rem;">Select role for 1-click test credentials</div>
+            </div>
+            <div class="d-flex gap-1">
+              <button type="button" class="btn-ui btn-secondary btn-sm" onclick="fillDemoEmployee()" style="height: 28px; font-size: 0.8rem; padding: 0 0.55rem;" title="Employee: john.doe@hrsynergy.com">
+                Employee
+              </button>
+              <button type="button" class="btn-ui btn-secondary btn-sm" onclick="fillDemoJobseeker()" style="height: 28px; font-size: 0.8rem; padding: 0 0.55rem;" title="Candidate: maya.lin@example.com">
+                Candidate
+              </button>
+            </div>
+          </div>
+
+          <form action="/login" method="post">
+            <div class="form-group-ui mb-3">
+              <label class="label-ui">Email Address</label>
+              <input type="email" id="emailaddress" name="emailaddress" class="input-ui" placeholder="john.doe@hrsynergy.com" required>
+            </div>
+
+            <div class="form-group-ui mb-3">
+              <div class="d-flex align-items-center justify-content-between">
+                <label class="label-ui mb-0">Password</label>
+                <a href="/adminlogin" class="text-muted" style="font-size: 0.85rem;">Admin Sign In &rarr;</a>
+              </div>
+              <input type="password" id="password" name="password" class="input-ui" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-ui btn-default btn-md w-100 mt-2">
+              <i data-lucide="log-in" style="width: 14px; height: 14px;"></i>
+              <span>Sign In to Self-Service</span>
+            </button>
+          </form>
+
+          <div class="text-center mt-4 pt-3 border-top" style="font-size: 0.8125rem;">
+            <span class="text-muted">Candidate looking for jobs?</span>
+            <a href="/registration" class="fw-semibold text-dark ms-1">Register Account</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

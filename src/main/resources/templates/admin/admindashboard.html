@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>HR Command Center — Executive Dashboard</title>
+</head>
+<body>
+
+  <div th:replace="~{admin/adminbase :: html}" th:with="activeTab='dashboard', pageTitle='Executive Overview'">
+    <div th:fragment="content">
+
+      <!-- Executive Welcome & Quick Action Center -->
+      <div class="welcome-banner-ui mb-4">
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="text-muted" style="font-size: 0.8125rem;" th:text="${todayDate}">Tuesday, October 27, 2026</span>
+            </div>
+            <h1 class="welcome-banner-title">Executive HR Command Center</h1>
+            <p class="welcome-banner-desc">Centralized workforce management, shift tracking, and operational HR workflows.</p>
+          </div>
+          
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <a href="/admin/employees/add" class="btn-ui btn-default btn-sm">
+              <i data-lucide="user-plus" style="width: 15px; height: 15px;"></i>
+              <span>Add Employee</span>
+            </a>
+            <a href="/admin/leaves" class="btn-ui btn-outline btn-sm position-relative">
+              <i data-lucide="calendar-check-2" style="width: 15px; height: 15px;"></i>
+              <span>Review Leaves</span>
+              <span th:if="${pendingLeavesCount != null and pendingLeavesCount > 0}" 
+                    class="badge bg-danger rounded-pill ms-1" 
+                    style="font-size: 0.7rem; padding: 0.2em 0.5em;" 
+                    th:text="${pendingLeavesCount}">0</span>
+            </a>
+            <a href="/admin/postjob" class="btn-ui btn-secondary btn-sm">
+              <i data-lucide="briefcase" style="width: 15px; height: 15px;"></i>
+              <span>Post Vacancy</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Core Executive Metric Cards -->
+      <div class="metrics-grid mb-4">
+        <!-- Total Workforce -->
+        <div th:replace="~{fragments/components :: metricCard(
+          title='Total Workforce', 
+          value=${employeeCount != null ? employeeCount : usercounter}, 
+          description='Active registered personnel', 
+          iconName='users',
+          trendText='Staff Roster',
+          trendClass='metric-trend-up')}">
+        </div>
+
+        <!-- Clocked In Today -->
+        <div th:replace="~{fragments/components :: metricCard(
+          title='Clocked In Today', 
+          value=${todayAttendanceCount}, 
+          description='Logged shift check-ins', 
+          iconName='user-check',
+          trendText='On Duty',
+          trendClass='metric-trend-up')}">
+        </div>
+
+        <!-- Pending Leave Requests -->
+        <div th:replace="~{fragments/components :: metricCard(
+          title='Pending Decisions', 
+          value=${pendingLeavesCount}, 
+          description='Awaiting HR authorization', 
+          iconName='clock',
+          trendText=${pendingLeavesCount != null and pendingLeavesCount > 0 ? pendingLeavesCount + ' Action Needed' : 'All Clear'},
+          trendClass=${pendingLeavesCount != null and pendingLeavesCount > 0 ? 'metric-trend-up' : 'metric-trend-neutral'})}">
+        </div>
+
+        <!-- Recruitment Pipeline -->
+        <div th:replace="~{fragments/components :: metricCard(
+          title='Candidate Pipeline', 
+          value=${totalApplicationsCount}, 
+          description=${openPositionsCount + ' open job listings'}, 
+          iconName='briefcase',
+          trendText='Talent Pool',
+          trendClass='metric-trend-neutral')}">
+        </div>
+      </div>
+
+      <!-- Main 2-Column Responsive Command Center -->
+      <div class="row g-4">
+        
+        <!-- Left / Primary Column (7 cols on lg, 8 cols on xl) -->
+        <div class="col-xl-8 col-lg-7 d-flex flex-column gap-4">
+          
+          <!-- Card 1: Actionable Leave Approval Queue -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <div class="card-header-row">
+                <div>
+                  <div class="d-flex align-items-center gap-2">
+                    <h3 class="card-title-ui">Leave Approval Queue</h3>
+                    <span th:if="${pendingLeavesCount != null and pendingLeavesCount > 0}" 
+                          class="badge-ui badge-pending" 
+                          th:text="${pendingLeavesCount + ' Pending'}">0 Pending</span>
+                  </div>
+                  <p class="card-desc-ui">Pending time-off requests requiring management decision</p>
+                </div>
+                <a href="/admin/leaves" class="btn-ui btn-ghost btn-sm">
+                  <span>View All</span>
+                  <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+              </div>
+            </div>
+            <div class="card-content-ui p-0">
+              <div class="table-responsive">
+                <table class="data-table-ui mb-0">
+                  <thead>
+                    <tr>
+                      <th>Employee</th>
+                      <th>Department</th>
+                      <th>Leave Type</th>
+                      <th>Duration</th>
+                      <th>Status</th>
+                      <th style="text-align: right;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="leave : ${recentLeaves}">
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <div class="avatar-ui avatar-ui-sm avatar-blue" 
+                               th:text="${leave.employeeName != null and !leave.employeeName.isEmpty() ? leave.employeeName.substring(0, 1) : 'E'}">E</div>
+                          <div>
+                            <div class="fw-semibold text-dark" th:text="${leave.employeeName}">Jane Doe</div>
+                            <div class="text-muted" style="font-size: 0.75rem;" th:text="${leave.reason ?: 'Personal leave'}">Reason</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div th:replace="~{fragments/components :: deptBadge(dept=${leave.department})}"></div>
+                      </td>
+                      <td>
+                        <span class="badge-ui badge-outline fw-medium" th:text="${leave.leaveType}">Casual</span>
+                      </td>
+                      <td>
+                        <div class="fw-medium text-dark" th:text="${leave.totalDays + ' day(s)'}">1 day</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">
+                          <span th:text="${leave.startDate}">2026-10-28</span>
+                          <span th:if="${leave.endDate != null and leave.endDate != leave.startDate}" th:text="${' → ' + leave.endDate}"></span>
+                        </div>
+                      </td>
+                      <td>
+                        <div th:replace="~{fragments/components :: statusBadge(status=${leave.status})}"></div>
+                      </td>
+                      <td style="text-align: right;">
+                        <form th:if="${leave.status == 'PENDING'}" action="/admin/leaves/action" method="post" class="d-inline-flex gap-1 justify-content-end">
+                          <input type="hidden" name="id" th:value="${leave.id}">
+                          <button type="submit" name="action" value="APPROVE" class="btn-ui btn-default btn-sm" style="padding: 0 0.6rem; height: 30px; font-size: 0.8rem;" title="Approve Leave">
+                            <i data-lucide="check" style="width: 14px; height: 14px;"></i>
+                            <span>Approve</span>
+                          </button>
+                          <button type="submit" name="action" value="REJECT" class="btn-ui btn-destructive-outline btn-sm" style="padding: 0 0.6rem; height: 30px; font-size: 0.8rem;" title="Reject Leave">
+                            <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+                            <span>Reject</span>
+                          </button>
+                        </form>
+                        <span th:if="${leave.status != 'PENDING'}" class="text-muted fw-medium" style="font-size: 0.8rem;">Processed</span>
+                      </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recentLeaves)}">
+                      <td colspan="6" class="text-center py-4 text-muted">
+                        <div class="d-flex flex-column align-items-center py-2">
+                          <i data-lucide="check-circle" style="width: 32px; height: 32px; color: var(--status-approved-dot); margin-bottom: 0.5rem;"></i>
+                          <span class="fw-medium text-dark">Queue Clear!</span>
+                          <span style="font-size: 0.85rem;">No employee leave requests currently awaiting authorization.</span>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Today's Shift Attendance Log -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <div class="card-header-row">
+                <div>
+                  <div class="d-flex align-items-center gap-2">
+                    <h3 class="card-title-ui">Today's Shift Attendance Audit</h3>
+                    <span class="badge-ui badge-outline" style="font-size: 0.75rem;" th:text="${todayDate}">Date</span>
+                  </div>
+                  <p class="card-desc-ui">Daily shift logs, digital punch records, and active workplace presence</p>
+                </div>
+                <a href="/admin/attendance" class="btn-ui btn-ghost btn-sm">
+                  <span>Full History</span>
+                  <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+              </div>
+            </div>
+            <div class="card-content-ui p-0">
+              <div class="table-responsive">
+                <table class="data-table-ui mb-0">
+                  <thead>
+                    <tr>
+                      <th>Employee</th>
+                      <th>Department</th>
+                      <th>Punch In</th>
+                      <th>Punch Out</th>
+                      <th>Duration</th>
+                      <th>Shift Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="att : ${todayAttendance}">
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <div class="avatar-ui avatar-ui-sm avatar-green" 
+                               th:text="${att.employeeName != null and !att.employeeName.isEmpty() ? att.employeeName.substring(0, 1) : 'U'}">U</div>
+                          <span class="fw-semibold text-dark" th:text="${att.employeeName}">John Doe</span>
+                        </div>
+                      </td>
+                      <td>
+                        <div th:replace="~{fragments/components :: deptBadge(dept=${att.department})}"></div>
+                      </td>
+                      <td>
+                        <span class="badge-ui badge-outline" style="font-family: var(--font-mono); font-size: 0.825rem;" th:text="${att.checkInTime}">09:00:00</span>
+                      </td>
+                      <td>
+                        <span th:if="${att.checkOutTime != null}" class="badge-ui badge-outline" style="font-family: var(--font-mono); font-size: 0.825rem;" th:text="${att.checkOutTime}">18:00:00</span>
+                        <span th:if="${att.checkOutTime == null}" class="badge-ui badge-approved" style="font-size: 0.75rem;">
+                          <span class="badge-dot" style="background-color: var(--status-approved-dot); animation: pulse 1.5s infinite;"></span>
+                          Active Shift
+                        </span>
+                      </td>
+                      <td>
+                        <span class="badge-ui badge-outline" th:text="${att.duration}">8h 0m</span>
+                      </td>
+                      <td>
+                        <div th:replace="~{fragments/components :: statusBadge(status=${att.status})}"></div>
+                      </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(todayAttendance)}">
+                      <td colspan="6" class="text-center py-4 text-muted">
+                        <div class="d-flex flex-column align-items-center py-2">
+                          <i data-lucide="calendar-x" style="width: 32px; height: 32px; color: var(--muted-foreground); margin-bottom: 0.5rem;"></i>
+                          <span class="fw-medium text-dark">No Shift Activity Logged</span>
+                          <span style="font-size: 0.85rem;">No employees have clocked in for today's shift yet.</span>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right / Secondary Column (5 cols on lg, 4 cols on xl) -->
+        <div class="col-xl-4 col-lg-5 d-flex flex-column gap-4">
+
+          <!-- Card 3: Who's Away Today (BambooHR Hallmark Feature) -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <div class="card-header-row">
+                <div>
+                  <h3 class="card-title-ui">Who's Away Today</h3>
+                  <p class="card-desc-ui">Scheduled time-off & approved leaves</p>
+                </div>
+                <i data-lucide="palmtree" style="width: 18px; height: 18px; color: var(--primary);"></i>
+              </div>
+            </div>
+            <div class="card-content-ui">
+              <div class="d-flex flex-column gap-2">
+                <!-- If there are approved recent leaves -->
+                <div th:each="leave : ${recentLeaves}" th:if="${leave.status == 'APPROVED'}" class="out-today-item">
+                  <div class="avatar-ui avatar-ui-sm avatar-amber" 
+                       th:text="${leave.employeeName != null and !leave.employeeName.isEmpty() ? leave.employeeName.substring(0, 1) : 'L'}">L</div>
+                  <div class="flex-grow-1" style="min-width: 0;">
+                    <div class="fw-semibold text-dark text-truncate" style="font-size: 0.875rem;" th:text="${leave.employeeName}">Alex Morgan</div>
+                    <div class="text-muted text-truncate" style="font-size: 0.75rem;" th:text="${leave.department + ' • ' + leave.leaveType}">Engineering • Sick</div>
+                  </div>
+                  <span class="badge-ui badge-outline" style="font-size: 0.75rem;" th:text="${leave.totalDays + 'd'}">2d</span>
+                </div>
+
+                <!-- Fallback / Serene State if no approved leaves today -->
+                <div th:if="${recentLeaves == null or #lists.isEmpty(recentLeaves.?[status == 'APPROVED'])}" class="text-center py-3">
+                  <div class="avatar-ui avatar-green mx-auto mb-2" style="width: 40px; height: 40px;">
+                    <i data-lucide="check" style="width: 20px; height: 20px;"></i>
+                  </div>
+                  <span class="fw-semibold text-dark d-block" style="font-size: 0.9rem;">100% Team Available</span>
+                  <span class="text-muted" style="font-size: 0.8rem;">No team members are out on scheduled time-off today.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Candidate Pipeline Snapshot -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <div class="card-header-row">
+                <div>
+                  <h3 class="card-title-ui">Recruitment Hub</h3>
+                  <p class="card-desc-ui">Recent talent acquisition submissions</p>
+                </div>
+                <a href="/admin/appliedjobs" class="btn-ui btn-ghost btn-sm" style="font-size: 0.8rem;">
+                  <span>All</span>
+                  <i data-lucide="arrow-right" style="width: 13px; height: 13px;"></i>
+                </a>
+              </div>
+            </div>
+            <div class="card-content-ui">
+              <div class="d-flex flex-column gap-3">
+                <div th:each="app : ${recentApplications}" class="d-flex align-items-center justify-content-between p-2 rounded border bg-light" style="font-size: 0.875rem;">
+                  <div class="d-flex align-items-center gap-2" style="min-width: 0;">
+                    <div class="avatar-ui avatar-ui-sm avatar-purple" 
+                         th:text="${app.name != null and !app.name.isEmpty() ? app.name.substring(0, 1) : 'C'}">C</div>
+                    <div class="text-truncate">
+                      <div class="fw-semibold text-dark text-truncate" th:text="${app.name}">Candidate Name</div>
+                      <div class="text-muted text-truncate" style="font-size: 0.75rem;" th:text="${app.title}">Senior Engineer</div>
+                    </div>
+                  </div>
+                  <div class="text-end ps-2 flex-shrink-0">
+                    <div th:replace="~{fragments/components :: statusBadge(status=${app.status})}"></div>
+                    <div class="text-muted mt-1" style="font-size: 0.7rem;" th:text="${app.applieddate}">2026-10-27</div>
+                  </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(recentApplications)}" class="text-center py-3 text-muted" style="font-size: 0.85rem;">
+                  No recent candidate applications received.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 5: HR Operational Quick Launch Toolkit -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <h3 class="card-title-ui">HR Operations Toolkit</h3>
+              <p class="card-desc-ui">Instant shortcuts for core administrative tasks</p>
+            </div>
+            <div class="card-content-ui pt-0">
+              <div class="d-flex flex-column gap-2">
+                <a href="/admin/employees" class="quick-action-pill justify-content-between">
+                  <div class="d-flex align-items-center gap-2">
+                    <i data-lucide="users" style="width: 16px; height: 16px; color: var(--primary);"></i>
+                    <span>Personnel Directory</span>
+                  </div>
+                  <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: var(--muted-foreground);"></i>
+                </a>
+
+                <a href="/admin/viewjob" class="quick-action-pill justify-content-between">
+                  <div class="d-flex align-items-center gap-2">
+                    <i data-lucide="briefcase" style="width: 16px; height: 16px; color: #7E22CE;"></i>
+                    <span>Manage Job Vacancies</span>
+                  </div>
+                  <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: var(--muted-foreground);"></i>
+                </a>
+
+                <a href="/admin/notices" class="quick-action-pill justify-content-between">
+                  <div class="d-flex align-items-center gap-2">
+                    <i data-lucide="megaphone" style="width: 16px; height: 16px; color: #D97706;"></i>
+                    <span>Company Bulletins &amp; Notices</span>
+                  </div>
+                  <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: var(--muted-foreground);"></i>
+                </a>
+
+                <a href="/admin/viewfeedback" class="quick-action-pill justify-content-between">
+                  <div class="d-flex align-items-center gap-2">
+                    <i data-lucide="message-square" style="width: 16px; height: 16px; color: #16A34A;"></i>
+                    <span>Feedback &amp; Inquiries</span>
+                  </div>
+                  <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: var(--muted-foreground);"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

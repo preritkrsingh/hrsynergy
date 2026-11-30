@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Personnel Profile — Employee Self-Service</title>
+</head>
+<body>
+
+  <div th:replace="~{user/userbase :: html}" th:with="activeTab='profile', pageTitle='Personnel Profile'">
+    <div th:fragment="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header-title">Personnel Profile</h1>
+          <p class="page-header-desc">Inspect your employee record, organizational role, and update your personal contact details.</p>
+        </div>
+      </div>
+
+      <div class="row g-4" style="max-width: 960px;">
+        
+        <!-- Profile Identity Badge Card -->
+        <div class="col-md-5">
+          <div class="profile-card">
+            <div class="profile-card-header">
+              <div class="profile-avatar-lg" th:text="${user != null and user.name != null ? user.name.substring(0, 1) : 'U'}">U</div>
+              <div>
+                <h3 class="fw-semibold text-dark mb-0 fs-6" th:text="${user != null ? user.name : 'Employee'}">Alex Morgan</h3>
+                <div class="text-muted" style="font-size: 0.875rem;" th:text="${user != null ? user.designation : 'Staff'}">Senior Analyst</div>
+                <span class="badge-ui badge-approved mt-1" th:text="${user != null ? user.status : 'ACTIVE'}">ACTIVE</span>
+              </div>
+            </div>
+            <div class="card-content-ui">
+              <div class="d-flex flex-column gap-3" style="font-size: 0.95rem;">
+                <div>
+                  <span class="text-muted d-block" style="font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em;">EMPLOYEE ID</span>
+                  <span class="fw-semibold text-dark" th:text="${user != null ? (user.employeeCode ?: 'EMP-' + user.userid) : 'EMP-101'}">EMP-101</span>
+                </div>
+                <div>
+                  <span class="text-muted d-block" style="font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em;">CORPORATE EMAIL</span>
+                  <span class="fw-medium text-dark" th:text="${user != null ? user.emailaddress : '—'}">user@hrsynergy.com</span>
+                </div>
+                <div>
+                  <span class="text-muted d-block" style="font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em;">DEPARTMENT</span>
+                  <span class="fw-medium text-dark" th:text="${user != null ? user.department : 'General'}">Engineering</span>
+                </div>
+                <div>
+                  <span class="text-muted d-block" style="font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em;">JOINING DATE</span>
+                  <span class="fw-medium text-dark" th:text="${user != null ? (user.joiningDate ?: '—') : '—'}">2026-01-15</span>
+                </div>
+                <div>
+                  <span class="text-muted d-block" style="font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em;">ANNUAL SALARY REGISTER</span>
+                  <span class="fw-semibold text-dark" th:text="${user != null and user.salary != null ? '$' + #numbers.formatDecimal(user.salary, 0, 'COMMA', 2, 'POINT') : '$0.00'}">$75,000.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editable Details Form -->
+        <div class="col-md-7">
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <h3 class="card-title-ui">Update Contact &amp; Skill Details</h3>
+              <p class="card-desc-ui">Changes to personal details will update your personnel profile.</p>
+            </div>
+            
+            <form action="/user/editprofile" method="post" class="card-content-ui">
+              <div class="row g-3">
+                
+                <div class="col-12 form-group-ui">
+                  <label class="label-ui">Full Name *</label>
+                  <input type="text" name="name" th:value="${user != null ? user.name : ''}" class="input-ui" required>
+                </div>
+
+                <div class="col-md-6 form-group-ui">
+                  <label class="label-ui">Phone Number</label>
+                  <input type="tel" name="contactno" th:value="${user != null ? user.contactno : ''}" class="input-ui">
+                </div>
+
+                <div class="col-md-6 form-group-ui">
+                  <label class="label-ui">Gender</label>
+                  <select name="gender" class="select-ui">
+                    <option value="Male" th:selected="${user != null and user.gender == 'Male'}">Male</option>
+                    <option value="Female" th:selected="${user != null and user.gender == 'Female'}">Female</option>
+                    <option value="Non-Binary" th:selected="${user != null and user.gender == 'Non-Binary'}">Non-Binary</option>
+                    <option value="Prefer not to say" th:selected="${user != null and user.gender == 'Prefer not to say'}">Prefer not to say</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6 form-group-ui">
+                  <label class="label-ui">Qualification</label>
+                  <input type="text" name="qualification" th:value="${user != null ? user.qualification : ''}" class="input-ui">
+                </div>
+
+                <div class="col-md-6 form-group-ui">
+                  <label class="label-ui">Experience</label>
+                  <input type="text" name="experience" th:value="${user != null ? user.experience : ''}" class="input-ui">
+                </div>
+
+                <div class="col-12 form-group-ui">
+                  <label class="label-ui">Key Skills</label>
+                  <input type="text" name="keyskill" th:value="${user != null ? user.keyskill : ''}" class="input-ui">
+                </div>
+
+                <div class="col-12 form-group-ui">
+                  <label class="label-ui">Residential Address</label>
+                  <textarea name="address" rows="2" class="textarea-ui" th:text="${user != null ? user.address : ''}"></textarea>
+                </div>
+
+              </div>
+
+              <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                <button type="submit" class="btn-ui btn-default btn-sm">
+                  <i data-lucide="check" style="width: 14px; height: 14px;"></i>
+                  <span>Save Profile</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

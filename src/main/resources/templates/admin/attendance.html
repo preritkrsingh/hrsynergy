@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Workforce Attendance — HR Administration</title>
+</head>
+<body>
+
+  <div th:replace="~{admin/adminbase :: html}" th:with="activeTab='attendance', pageTitle='Workforce Attendance'">
+    <div th:fragment="content">
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <div>
+          <h1 class="page-header-title">Workforce Attendance Audit</h1>
+          <p class="page-header-desc">Monitor daily check-ins, punch records, and shift completion across departments.</p>
+        </div>
+      </div>
+
+      <!-- Compact Metric Overview -->
+      <div class="metrics-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 1.25rem;">
+        <div th:replace="~{fragments/components :: metricCard(
+          title='Present Today', 
+          value=${presentCount}, 
+          description='Checked-in employees on selected date', 
+          iconName='check-circle-2')}">
+        </div>
+        <div th:replace="~{fragments/components :: metricCard(
+          title='Total Staff', 
+          value=${totalEmployees}, 
+          description='Active employees on roster', 
+          iconName='users')}">
+        </div>
+        <div th:replace="~{fragments/components :: metricCard(
+          title='Turnout Rate', 
+          value=${totalEmployees != 0 ? #numbers.formatDecimal((presentCount * 100.0 / totalEmployees), 1, 1) + '%' : '0%'}, 
+          description='Percentage of workforce logged', 
+          iconName='percent')}">
+        </div>
+      </div>
+
+      <!-- Date Filter Toolbar -->
+      <div class="table-toolbar">
+        <form action="/admin/attendance" method="get" class="d-flex align-items-center gap-2">
+          <label class="label-ui mb-0 me-1">Audit Date:</label>
+          <input type="date" name="date" th:value="${selectedDate}" class="input-ui" style="width: auto;">
+          <button type="submit" class="btn-ui btn-secondary btn-sm">Filter</button>
+          <a href="/admin/attendance" class="btn-ui btn-ghost btn-sm">Today</a>
+        </form>
+
+        <div class="search-input-box">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="client-table-search" class="input-ui" placeholder="Filter employee in list...">
+        </div>
+      </div>
+
+      <!-- Attendance Data Table -->
+      <div class="table-container">
+        <table class="data-table-ui searchable-table">
+          <thead>
+            <tr>
+              <th>Record ID</th>
+              <th>Employee Name</th>
+              <th>Department</th>
+              <th>Date</th>
+              <th>Clock In</th>
+              <th>Clock Out</th>
+              <th>Duration</th>
+              <th>Remarks</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="att : ${attendanceList}">
+              <td>
+                <span class="badge-ui badge-outline" th:text="${'#ATT-' + att.id}">#ATT-1</span>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="avatar-ui avatar-ui-sm avatar-green" 
+                       th:text="${att.employeeName != null and !att.employeeName.isEmpty() ? att.employeeName.substring(0, 1) : 'U'}">U</div>
+                  <div>
+                    <div class="fw-semibold text-dark" th:text="${att.employeeName}">Jane Smith</div>
+                    <div class="text-muted" style="font-size: 0.75rem;" th:text="${att.employeeEmail}">jane@hrsynergy.com</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span th:replace="~{fragments/components :: deptBadge(dept=${att.department})}"></span>
+              </td>
+              <td class="fw-medium" th:text="${att.date}">2026-10-27</td>
+              <td>
+                <span class="badge-ui badge-outline" th:text="${att.checkInTime}">09:00:00</span>
+              </td>
+              <td>
+                <span th:if="${att.checkOutTime != null}" class="badge-ui badge-outline" th:text="${att.checkOutTime}">17:30:00</span>
+                <span th:if="${att.checkOutTime == null}" class="badge-ui badge-pending">Active Shift</span>
+              </td>
+              <td>
+                <span class="badge-ui badge-outline" th:text="${att.duration}">8h 0m</span>
+              </td>
+              <td>
+                <span class="text-muted" style="font-size: 0.75rem;" th:text="${att.remarks ?: 'Self check-in'}">Self check-in</span>
+              </td>
+              <td>
+                <div th:replace="~{fragments/components :: statusBadge(status=${att.status ?: 'PRESENT'})}"></div>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(attendanceList)}">
+              <td colspan="9">
+                <div th:replace="~{fragments/components :: emptyState(
+                  iconName='calendar-x', 
+                  title='No attendance logs found', 
+                  desc='There are no check-in records for the specified date.')}">
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

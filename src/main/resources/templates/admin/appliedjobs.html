@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Candidate Pipeline — HR Administration</title>
+</head>
+<body>
+
+  <div th:replace="~{admin/adminbase :: html}" th:with="activeTab='applications', pageTitle='Candidate Pipeline'">
+    <div th:fragment="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header-title">Candidate Pipeline</h1>
+          <p class="page-header-desc">Track and transition candidate applications through recruitment review stages.</p>
+        </div>
+      </div>
+
+      <div class="table-toolbar">
+        <div class="search-input-box">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="client-table-search" class="input-ui" placeholder="Search applicant by name or email...">
+        </div>
+        <div class="text-muted" style="font-size: 0.8125rem;">
+          Total Applications: <strong class="text-dark" th:text="${#lists.size(aj)}">0</strong>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table-ui searchable-table">
+          <thead>
+            <tr>
+              <th>App ID</th>
+              <th>Applicant Profile</th>
+              <th>Target Position</th>
+              <th>Qualifications &amp; Skills</th>
+              <th>Applied Date</th>
+              <th>Current Stage</th>
+              <th style="text-align: right;">Update Stage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="app : ${aj}">
+              <td>
+                <span class="badge-ui badge-outline" th:text="${'#APP-' + app.id}">#APP-1</span>
+              </td>
+              <td>
+                <div class="fw-semibold" th:text="${app.name}">Alex Morgan</div>
+                <div class="text-muted" style="font-size: 0.75rem;" th:text="${app.emailaddress}">alex@example.com</div>
+                <div class="text-muted" style="font-size: 0.75rem;" th:text="${app.contactno}">+1 555-0192</div>
+              </td>
+              <td>
+                <div class="fw-medium" th:text="${app.title}">Frontend Engineer</div>
+              </td>
+              <td>
+                <div th:text="${app.qualification ?: '—'}">B.S. Computer Science</div>
+                <div class="text-muted" style="font-size: 0.75rem;" th:text="${'Skills: ' + (app.keyskill ?: 'N/A')}">Skills: React, JS</div>
+              </td>
+              <td class="text-muted" th:text="${app.applieddate}">27/10/2026</td>
+              <td>
+                <div th:replace="~{fragments/components :: statusBadge(status=${app.status})}"></div>
+              </td>
+              <td style="text-align: right;">
+                <form action="/admin/appliedjob/status" method="post" class="d-inline-flex align-items-center gap-1 justify-content-end">
+                  <input type="hidden" name="id" th:value="${app.id}">
+                  <select name="status" class="select-ui" style="height: 30px; font-size: 0.75rem; padding-right: 1.5rem; width: 120px;" onchange="this.form.submit()">
+                    <option value="APPLIED" th:selected="${app.status == 'APPLIED' or app.status == 'Applied'}">Applied</option>
+                    <option value="Shortlist" th:selected="${app.status == 'Shortlist'}">Shortlist</option>
+                    <option value="Select" th:selected="${app.status == 'Select'}">Select</option>
+                    <option value="Reject" th:selected="${app.status == 'Reject' or app.status == 'REJECTED'}">Reject</option>
+                  </select>
+                </form>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(aj)}">
+              <td colspan="7">
+                <div th:replace="~{fragments/components :: emptyState(
+                  iconName='user-check', 
+                  title='No applications received', 
+                  desc='Candidates will appear here once applications are submitted from the careers portal.')}">
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

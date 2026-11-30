@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Self-Service — HR Synergy</title>
+</head>
+<body>
+
+  <div th:replace="~{user/userbase :: html}" th:with="activeTab='dashboard', pageTitle='Self-Service Portal'">
+    <div th:fragment="content">
+
+      <!-- Employee Welcome & Profile Banner -->
+      <div class="welcome-banner-ui mb-4">
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="avatar-ui avatar-ui-lg avatar-blue" 
+                 th:text="${user != null and user.name != null and !user.name.isEmpty() ? user.name.substring(0, 1) : 'U'}">U</div>
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h1 class="welcome-banner-title mb-0" th:text="${'Welcome back, ' + (user != null ? user.name : 'Employee') + ' 👋'}">Welcome, Employee 👋</h1>
+                <span class="badge-ui badge-outline" style="font-family: var(--font-mono); font-size: 0.75rem;" 
+                      th:text="${user != null and user.employeeCode != null ? user.employeeCode : 'EMP-' + (user != null ? user.userid : '101')}">EMP-101</span>
+              </div>
+              <p class="welcome-banner-desc">
+                <span th:text="${user != null and user.designation != null ? user.designation : 'Staff Member'}">Senior Specialist</span>
+                <span class="mx-1">•</span>
+                <span th:replace="~{fragments/components :: deptBadge(dept=${user != null ? user.department : 'Operations'})}"></span>
+                <span class="mx-1">•</span>
+                <span th:text="${todayDateFormatted}">Tuesday, October 27, 2026</span>
+              </p>
+            </div>
+          </div>
+          
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <a href="/user/leaves" class="btn-ui btn-default btn-sm">
+              <i data-lucide="calendar-plus" style="width: 15px; height: 15px;"></i>
+              <span>Request Leave</span>
+            </a>
+            <a href="/user/viewjobs" class="btn-ui btn-outline btn-sm">
+              <i data-lucide="briefcase" style="width: 15px; height: 15px;"></i>
+              <span>Internal Jobs</span>
+            </a>
+            <a href="/user/viewprofile" class="btn-ui btn-secondary btn-sm">
+              <i data-lucide="user" style="width: 15px; height: 15px;"></i>
+              <span>My Profile</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 4 Quick Metric Cards -->
+      <div class="metrics-grid mb-4">
+        <!-- Daily Shift Status -->
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-title">Shift Attendance</span>
+            <div class="metric-icon-box">
+              <i data-lucide="clock" style="width: 16px; height: 16px;"></i>
+            </div>
+          </div>
+          <div class="metric-value" style="font-size: 1.35rem;">
+            <span th:if="${todayAttendance == null}" class="text-muted">Not Clocked In</span>
+            <span th:if="${todayAttendance != null and todayAttendance.checkOutTime == null}" style="color: var(--status-approved-dot);">On Duty</span>
+            <span th:if="${todayAttendance != null and todayAttendance.checkOutTime != null}" class="text-primary">Shift Completed</span>
+          </div>
+          <div class="metric-footer">
+            <span th:if="${todayAttendance == null}" class="metric-trend metric-trend-neutral">Standard Shift</span>
+            <span th:if="${todayAttendance != null and todayAttendance.checkOutTime == null}" class="metric-trend metric-trend-up">Active Shift</span>
+            <span th:if="${todayAttendance != null and todayAttendance.checkOutTime != null}" class="metric-trend metric-trend-neutral">Logged</span>
+            <span th:text="${todayAttendance != null ? 'In: ' + todayAttendance.checkInTime : 'Awaiting punch in'}">Status</span>
+          </div>
+        </div>
+
+        <!-- Pending Leave Applications -->
+        <div th:replace="~{fragments/components :: metricCard(
+          title='Pending Leaves', 
+          value=${pendingLeaves ?: 0}, 
+          description='Awaiting approval decision', 
+          iconName='calendar',
+          trendText=${pendingLeaves != null and pendingLeaves > 0 ? pendingLeaves + ' In Review' : 'All Clear'},
+          trendClass=${pendingLeaves != null and pendingLeaves > 0 ? 'metric-trend-up' : 'metric-trend-neutral'})}">
+        </div>
+
+        <!-- Approved Leaves -->
+        <div th:replace="~{fragments/components :: metricCard(
+          title='Approved Leaves', 
+          value=${approvedLeaves ?: 0}, 
+          description='Authorized time off', 
+          iconName='calendar-check',
+          trendText='Authorized',
+          trendClass='metric-trend-up')}">
+        </div>
+
+        <!-- Internal Career Applications -->
+        <div th:replace="~{fragments/components :: metricCard(
+          title='Career Applications', 
+          value=${appliedJobsCount ?: 0}, 
+          description='Internal opportunities', 
+          iconName='send',
+          trendText='Pipeline',
+          trendClass='metric-trend-neutral')}">
+        </div>
+      </div>
+
+      <!-- Main Split Grid: 7 cols (Punch Clock & Leaves) + 5 cols (Leave Balances & Notices) -->
+      <div class="row g-4">
+        
+        <!-- Left Column (7 cols on lg, 7 cols on xl) -->
+        <div class="col-xl-7 col-lg-7 d-flex flex-column gap-4">
+
+          <!-- Digital Shift Punch Clock Card -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <div class="card-header-row">
+                <div>
+                  <h3 class="card-title-ui">Digital Shift Punch Clock</h3>
+                  <p class="card-desc-ui">Daily attendance recording and active duration tracker</p>
+                </div>
+                <div>
+                  <span th:if="${todayAttendance == null}" class="badge-ui badge-outline">
+                    <span class="badge-dot" style="background-color: var(--muted-foreground);"></span>
+                    Ready to Punch
+                  </span>
+                  <span th:if="${todayAttendance != null and todayAttendance.checkOutTime == null}" class="badge-ui badge-approved">
+                    <span class="badge-dot" style="background-color: var(--status-approved-dot); animation: pulse 1.5s infinite;"></span>
+                    Active Duty
+                  </span>
+                  <span th:if="${todayAttendance != null and todayAttendance.checkOutTime != null}" class="badge-ui badge-secondary">
+                    <span class="badge-dot" style="background-color: var(--status-info-dot);"></span>
+                    Shift Concluded
+                  </span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card-content-ui">
+              <!-- Digital Clock Display -->
+              <div class="p-3 mb-3 rounded border text-center" style="background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);">
+                <div class="text-muted mb-1" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">System Standard Time (UTC+05:30)</div>
+                <div class="d-inline-flex align-items-baseline gap-2">
+                  <span id="live-clock-time" style="font-family: var(--font-mono); font-size: 2.25rem; font-weight: 700; color: var(--navy); letter-spacing: -0.02em;">00:00:00</span>
+                  <span id="live-clock-ampm" style="font-family: var(--font-mono); font-size: 1.1rem; font-weight: 600; color: var(--primary);">AM</span>
+                </div>
+                <div class="text-muted mt-1" style="font-size: 0.8125rem;">
+                  <i data-lucide="clock" style="width: 13px; height: 13px; display: inline-block; vertical-align: -2px;"></i>
+                  <span>Staff Attendance Terminal • Active Corporate Session</span>
+                </div>
+              </div>
+
+              <!-- Shift Timestamps Grid -->
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <div class="p-2 border rounded bg-light">
+                    <span class="text-muted d-block" style="font-size: 0.75rem;">CLOCK-IN TIMESTAMP</span>
+                    <strong class="text-dark" style="font-family: var(--font-mono); font-size: 0.95rem;" 
+                            th:text="${todayAttendance != null ? todayAttendance.checkInTime : '—'}">—</strong>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="p-2 border rounded bg-light">
+                    <span class="text-muted d-block" style="font-size: 0.75rem;">CLOCK-OUT TIMESTAMP</span>
+                    <strong class="text-dark" style="font-family: var(--font-mono); font-size: 0.95rem;" 
+                            th:text="${todayAttendance != null and todayAttendance.checkOutTime != null ? todayAttendance.checkOutTime : '—'}">—</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Punch Action Forms -->
+              <div>
+                <form th:if="${todayAttendance == null}" action="/user/attendance/checkin" method="post">
+                  <button type="submit" class="btn-ui btn-default w-100 py-2" style="font-size: 1rem;">
+                    <i data-lucide="log-in" style="width: 18px; height: 18px;"></i>
+                    <span>Clock In for Shift</span>
+                  </button>
+                </form>
+
+                <form th:if="${todayAttendance != null and todayAttendance.checkOutTime == null}" action="/user/attendance/checkout" method="post">
+                  <button type="submit" class="btn-ui btn-outline w-100 py-2 border-warning text-dark" style="font-size: 1rem; background-color: #FFFBEB;">
+                    <i data-lucide="log-out" style="width: 18px; height: 18px; color: #D97706;"></i>
+                    <span>Clock Out &amp; Complete Shift</span>
+                  </button>
+                </form>
+
+                <div th:if="${todayAttendance != null and todayAttendance.checkOutTime != null}" class="text-center p-2 rounded bg-light border">
+                  <span class="text-muted" style="font-size: 0.85rem;">Shift hours recorded successfully for today.</span>
+                  <a href="/user/attendance" class="btn-ui btn-link btn-sm ms-2" style="font-size: 0.85rem; color: var(--primary);">View Attendance Log &rarr;</a>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- My Recent Time-Off Applications Card -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <div class="card-header-row">
+                <div>
+                  <h3 class="card-title-ui">Recent Leave Requests</h3>
+                  <p class="card-desc-ui">Status of your submitted time-off applications</p>
+                </div>
+                <a href="/user/leaves" class="btn-ui btn-ghost btn-sm">
+                  <span>View All</span>
+                  <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+              </div>
+            </div>
+            <div class="card-content-ui p-0">
+              <div class="table-responsive">
+                <table class="data-table-ui mb-0">
+                  <thead>
+                    <tr>
+                      <th>Leave Type</th>
+                      <th>Dates</th>
+                      <th>Duration</th>
+                      <th>Reason</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="leave : ${recentLeaves}">
+                      <td>
+                        <span class="badge-ui badge-outline fw-medium" th:text="${leave.leaveType}">Casual</span>
+                      </td>
+                      <td>
+                        <div class="fw-medium text-dark" style="font-size: 0.85rem;">
+                          <span th:text="${leave.startDate}">2026-10-28</span>
+                          <span th:if="${leave.endDate != null and leave.endDate != leave.startDate}" th:text="${' → ' + leave.endDate}"></span>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="fw-semibold text-dark" th:text="${leave.totalDays + ' day(s)'}">1 day</span>
+                      </td>
+                      <td>
+                        <span class="text-muted text-truncate d-inline-block" style="max-width: 140px; font-size: 0.8rem;" th:text="${leave.reason ?: '—'}">Personal</span>
+                      </td>
+                      <td>
+                        <div th:replace="~{fragments/components :: statusBadge(status=${leave.status})}"></div>
+                      </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recentLeaves)}">
+                      <td colspan="5" class="text-center py-4 text-muted">
+                        <div class="d-flex flex-column align-items-center py-2">
+                          <i data-lucide="calendar-check" style="width: 28px; height: 28px; color: var(--muted-foreground); margin-bottom: 0.5rem;"></i>
+                          <span class="fw-medium text-dark">No Leave Applications</span>
+                          <span style="font-size: 0.825rem;">You have not submitted any time-off requests recently.</span>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column (5 cols on lg, 5 cols on xl) -->
+        <div class="col-xl-5 col-lg-5 d-flex flex-column gap-4">
+
+          <!-- Time-Off Entitlement Balances (Real HRMS Progress Widget) -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <div class="card-header-row">
+                <div>
+                  <h3 class="card-title-ui">Annual Leave Balances</h3>
+                  <p class="card-desc-ui">Accrued time-off entitlements for calendar year 2026</p>
+                </div>
+                <i data-lucide="pie-chart" style="width: 18px; height: 18px; color: var(--primary);"></i>
+              </div>
+            </div>
+            <div class="card-content-ui">
+              <div class="d-flex flex-column gap-3">
+                <!-- Casual Leave -->
+                <div>
+                  <div class="d-flex align-items-center justify-content-between mb-1" style="font-size: 0.85rem;">
+                    <span class="fw-semibold text-dark">Casual Leave (CL)</span>
+                    <span class="text-muted"><strong class="text-dark" th:text="${casualUsed}">0</strong> / 12 Days Used</span>
+                  </div>
+                  <div class="progress-ui">
+                    <div class="progress-bar-ui progress-primary" th:style="'width: ' + (${casualUsed * 100 / 12}) + '%;'"></div>
+                  </div>
+                  <div class="d-flex justify-content-between text-muted mt-1" style="font-size: 0.75rem;">
+                    <span th:text="${casualAvailable + ' days available'}">12 days available</span>
+                    <span>12 days allowance</span>
+                  </div>
+                </div>
+
+                <!-- Sick Leave -->
+                <div>
+                  <div class="d-flex align-items-center justify-content-between mb-1" style="font-size: 0.85rem;">
+                    <span class="fw-semibold text-dark">Sick Leave (SL)</span>
+                    <span class="text-muted"><strong class="text-dark" th:text="${sickUsed}">0</strong> / 10 Days Used</span>
+                  </div>
+                  <div class="progress-ui">
+                    <div class="progress-bar-ui progress-success" th:style="'width: ' + (${sickUsed * 100 / 10}) + '%;'"></div>
+                  </div>
+                  <div class="d-flex justify-content-between text-muted mt-1" style="font-size: 0.75rem;">
+                    <span th:text="${sickAvailable + ' days available'}">10 days available</span>
+                    <span>10 days allowance</span>
+                  </div>
+                </div>
+
+                <!-- Annual / Earned Leave -->
+                <div>
+                  <div class="d-flex align-items-center justify-content-between mb-1" style="font-size: 0.85rem;">
+                    <span class="fw-semibold text-dark">Earned / Annual Vacation</span>
+                    <span class="text-muted"><strong class="text-dark" th:text="${earnedUsed}">0</strong> / 15 Days Used</span>
+                  </div>
+                  <div class="progress-ui">
+                    <div class="progress-bar-ui progress-warning" th:style="'width: ' + (${earnedUsed * 100 / 15}) + '%;'"></div>
+                  </div>
+                  <div class="d-flex justify-content-between text-muted mt-1" style="font-size: 0.75rem;">
+                    <span th:text="${earnedAvailable + ' days available'}">15 days available</span>
+                    <span>15 days allowance</span>
+                  </div>
+                </div>
+
+                <div class="pt-2 border-top">
+                  <a href="/user/leaves" class="btn-ui btn-outline btn-sm w-100 justify-content-center">
+                    <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+                    <span>Apply for New Leave</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Company Circulars & Executive Notices Card -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <div class="card-header-row">
+                <div>
+                  <h3 class="card-title-ui">Company Bulletins</h3>
+                  <p class="card-desc-ui">Announcements from executive leadership</p>
+                </div>
+                <a href="/user/events" class="btn-ui btn-ghost btn-sm" style="font-size: 0.8rem;">
+                  <span>All</span>
+                  <i data-lucide="arrow-right" style="width: 13px; height: 13px;"></i>
+                </a>
+              </div>
+            </div>
+            <div class="card-content-ui">
+              <div th:if="${not #lists.isEmpty(notices)}" class="d-flex flex-column gap-3">
+                <div th:each="n : ${notices}" class="p-3 border rounded bg-light" style="font-size: 0.875rem;">
+                  <div class="d-flex align-items-center justify-content-between mb-1">
+                    <div class="d-flex align-items-center gap-2">
+                      <i data-lucide="bell" style="width: 14px; height: 14px; color: var(--primary);"></i>
+                      <strong class="text-dark" th:text="${n.title}">Notice Title</strong>
+                    </div>
+                    <span class="badge-ui badge-outline" style="font-size: 0.75rem;" th:text="${n.postedDate}">Date</span>
+                  </div>
+                  <p class="text-muted mb-0" style="font-size: 0.825rem; line-height: 1.5;" th:text="${n.content}">
+                    Notice description content...
+                  </p>
+                </div>
+              </div>
+              <div th:if="${#lists.isEmpty(notices)}" class="text-center py-4 text-muted" style="font-size: 0.85rem;">
+                <div class="d-flex flex-column align-items-center">
+                  <i data-lucide="check-circle" style="width: 24px; height: 24px; color: var(--status-approved-dot); margin-bottom: 0.4rem;"></i>
+                  <span>No new announcements posted at this time.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Employee Quick Tools -->
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <h3 class="card-title-ui">Employee Quick Links</h3>
+              <p class="card-desc-ui">Frequently accessed personnel tools</p>
+            </div>
+            <div class="card-content-ui pt-0">
+              <div class="d-flex flex-column gap-2">
+                <a href="/user/viewjobs" class="quick-action-pill justify-content-between">
+                  <div class="d-flex align-items-center gap-2">
+                    <i data-lucide="briefcase" style="width: 16px; height: 16px; color: var(--primary);"></i>
+                    <span>Internal Job Board</span>
+                  </div>
+                  <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: var(--muted-foreground);"></i>
+                </a>
+
+                <a href="/user/myapplications" class="quick-action-pill justify-content-between">
+                  <div class="d-flex align-items-center gap-2">
+                    <i data-lucide="file-check" style="width: 16px; height: 16px; color: #16A34A;"></i>
+                    <span>My Job Applications</span>
+                  </div>
+                  <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: var(--muted-foreground);"></i>
+                </a>
+
+                <a href="/user/giveresponse" class="quick-action-pill justify-content-between">
+                  <div class="d-flex align-items-center gap-2">
+                    <i data-lucide="message-square-plus" style="width: 16px; height: 16px; color: #7E22CE;"></i>
+                    <span>Submit Feedback / Inquiry</span>
+                  </div>
+                  <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: var(--muted-foreground);"></i>
+                </a>
+
+                <a href="/user/changepwd" class="quick-action-pill justify-content-between">
+                  <div class="d-flex align-items-center gap-2">
+                    <i data-lucide="shield-check" style="width: 16px; height: 16px; color: #D97706;"></i>
+                    <span>Security &amp; Password</span>
+                  </div>
+                  <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: var(--muted-foreground);"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Live Clock Script -->
+      <script>
+        function updateLiveClock() {
+          const now = new Date();
+          let hours = now.getHours();
+          const minutes = String(now.getMinutes()).padStart(2, '0');
+          const seconds = String(now.getSeconds()).padStart(2, '0');
+          const ampm = hours >= 12 ? 'PM' : 'AM';
+          hours = hours % 12;
+          hours = hours ? hours : 12;
+          const strHours = String(hours).padStart(2, '0');
+          
+          const timeEl = document.getElementById('live-clock-time');
+          const ampmEl = document.getElementById('live-clock-ampm');
+          if (timeEl) timeEl.textContent = `${strHours}:${minutes}:${seconds}`;
+          if (ampmEl) ampmEl.textContent = ampm;
+        }
+        setInterval(updateLiveClock, 1000);
+        updateLiveClock();
+      </script>
+
+    </div>
+  </div>
+
+</body>
+</html>

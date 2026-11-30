@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Company Notices — HR Administration</title>
+</head>
+<body>
+
+  <div th:replace="~{admin/adminbase :: html}" th:with="activeTab='notices', pageTitle='Company Notices'">
+    <div th:fragment="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header-title">Company Announcements &amp; Circulars</h1>
+          <p class="page-header-desc">Broadcast internal operational bulletins, holiday schedules, and event circulars.</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        
+        <!-- Post Notice Form Card -->
+        <div class="col-lg-5">
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <h3 class="card-title-ui">Broadcast New Notice</h3>
+              <p class="card-desc-ui">Announcements appear immediately on the employee portal.</p>
+            </div>
+            <form action="/admin/notices/add" method="post" class="card-content-ui">
+              <div class="form-group-ui mb-3">
+                <label class="label-ui">Notice Title *</label>
+                <input type="text" name="title" class="input-ui" placeholder="e.g. Annual Townhall &amp; Strategy Meeting" required>
+              </div>
+
+              <div class="form-group-ui mb-3">
+                <label class="label-ui">Category</label>
+                <select name="category" class="select-ui">
+                  <option value="GENERAL">General Notice</option>
+                  <option value="HOLIDAY">Holiday Calendar</option>
+                  <option value="POLICY">HR Policy Update</option>
+                  <option value="EVENT">Company Event</option>
+                </select>
+              </div>
+
+              <div class="form-group-ui mb-3">
+                <label class="label-ui">Event / Effective Date</label>
+                <input type="date" name="eventDate" class="input-ui">
+              </div>
+
+              <div class="form-group-ui mb-3">
+                <label class="label-ui">Announcement Content *</label>
+                <textarea name="content" rows="4" class="textarea-ui" placeholder="Detail the circular content, agenda, or guidelines..." required></textarea>
+              </div>
+
+              <div class="d-flex justify-content-end pt-2 border-top">
+                <button type="submit" class="btn-ui btn-default btn-sm w-100">
+                  <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                  <span>Publish Announcement</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Published Notices Feed -->
+        <div class="col-lg-7">
+          <div class="card-ui">
+            <div class="card-header-ui">
+              <div class="card-header-row">
+                <div>
+                  <h3 class="card-title-ui">Active Bulletins</h3>
+                  <p class="card-desc-ui">Recently published company circulars</p>
+                </div>
+                <span class="badge-ui badge-outline" th:text="${#lists.size(notices) + ' notices'}">0 notices</span>
+              </div>
+            </div>
+            <div class="card-content-ui p-0">
+              <div class="table-responsive">
+                <table class="data-table-ui">
+                  <thead>
+                    <tr>
+                      <th>Title &amp; Category</th>
+                      <th>Effective Date</th>
+                      <th>Posted On</th>
+                      <th style="text-align: right;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="n : ${notices}">
+                      <td>
+                        <div class="fw-semibold" th:text="${n.title}">Notice Title</div>
+                        <div class="text-muted" style="font-size: 0.75rem; max-width: 260px; line-height: 1.3;" th:text="${n.content}">Content preview...</div>
+                        <span class="badge-ui badge-secondary mt-1" style="font-size: 0.6875rem;" th:text="${n.category ?: 'GENERAL'}">GENERAL</span>
+                      </td>
+                      <td class="fw-medium" th:text="${n.eventDate ?: '—'}">2026-11-15</td>
+                      <td class="text-muted" style="font-size: 0.8125rem;" th:text="${n.postedDate}">2026-10-27</td>
+                      <td style="text-align: right;">
+                        <a th:href="@{'/admin/notices/delete/' + ${n.id}}" 
+                           class="btn-ui btn-ghost btn-icon-sm text-danger" 
+                           data-confirm="Are you sure you want to remove this announcement?"
+                           title="Delete Notice">
+                          <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                        </a>
+                      </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(notices)}">
+                      <td colspan="4" class="text-center py-4 text-muted" style="font-size: 0.8125rem;">
+                        No announcements posted yet. Use the form to publish one.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

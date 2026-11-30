@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Contact &amp; Inquiries — HR Synergy</title>
+</head>
+<body>
+
+  <div th:replace="~{base :: html}">
+    <div th:fragment="content">
+
+      <div class="container py-5" style="max-width: 960px;">
+        
+        <div class="mb-5">
+          <span class="badge-ui badge-secondary mb-2">COMMUNICATIONS</span>
+          <h1 style="font-size: 2.25rem; font-weight: 700; letter-spacing: -0.03em;">Get in touch with HR Operations</h1>
+          <p class="text-muted" style="font-size: 0.9375rem; max-width: 600px;">
+            Have questions regarding our recruitment process, employee relations, or technical support? Send us an inquiry.
+          </p>
+        </div>
+
+        <!-- Alert messages -->
+        <div th:if="${msg}" class="alert-ui alert-success-ui mb-4">
+          <i data-lucide="check-circle-2" style="width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px;"></i>
+          <span th:text="${msg}">Inquiry received successfully</span>
+        </div>
+
+        <div th:if="${error}" class="alert-ui alert-danger-ui mb-4">
+          <i data-lucide="alert-circle" style="width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px;"></i>
+          <span th:text="${error}">Submission error</span>
+        </div>
+
+        <div class="row g-4">
+          
+          <!-- Contact Form -->
+          <div class="col-lg-7">
+            <div class="card-ui">
+              <div class="card-header-ui">
+                <h3 class="card-title-ui">Submit Inquiry</h3>
+                <p class="card-desc-ui">Fill in your contact information and message</p>
+              </div>
+              <form action="/contactus" method="post" class="card-content-ui">
+                <div class="row g-3">
+                  
+                  <div class="col-md-6 form-group-ui">
+                    <label class="label-ui">Your Name *</label>
+                    <input type="text" name="name" class="input-ui" placeholder="Jane Doe" required>
+                  </div>
+
+                  <div class="col-md-6 form-group-ui">
+                    <label class="label-ui">Email Address *</label>
+                    <input type="email" name="emailaddress" class="input-ui" placeholder="jane@example.com" required>
+                  </div>
+
+                  <div class="col-md-6 form-group-ui">
+                    <label class="label-ui">Contact Phone *</label>
+                    <input type="tel" name="contactno" class="input-ui" placeholder="+1 (555) 012-3456" required>
+                  </div>
+
+                  <div class="col-md-6 form-group-ui">
+                    <label class="label-ui">Location / City</label>
+                    <input type="text" name="address" class="input-ui" placeholder="New York, NY">
+                  </div>
+
+                  <div class="col-12 form-group-ui">
+                    <label class="label-ui">Message / Question *</label>
+                    <textarea name="enquirytext" rows="4" class="textarea-ui" placeholder="State your question or inquiry in detail..." required></textarea>
+                  </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end pt-3 mt-3 border-top">
+                  <button type="submit" class="btn-ui btn-default btn-sm w-100">
+                    <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                    <span>Transmit Inquiry</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Contact Information Cards -->
+          <div class="col-lg-5">
+            <div class="d-flex flex-column gap-3">
+              
+              <div class="card-ui p-3">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <div class="brand-icon-box" style="width: 32px; height: 32px; background-color: var(--secondary); color: var(--foreground);">
+                    <i data-lucide="mail" style="width: 16px; height: 16px;"></i>
+                  </div>
+                  <div>
+                    <div class="fw-semibold text-dark fs-6">Email Support</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">contact@hrsynergy.com</div>
+                  </div>
+                </div>
+                <p class="text-muted mb-0" style="font-size: 0.8125rem;">
+                  General inquiries and technical issues are addressed within 1 business day.
+                </p>
+              </div>
+
+              <div class="card-ui p-3">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <div class="brand-icon-box" style="width: 32px; height: 32px; background-color: var(--secondary); color: var(--foreground);">
+                    <i data-lucide="phone" style="width: 16px; height: 16px;"></i>
+                  </div>
+                  <div>
+                    <div class="fw-semibold text-dark fs-6">Direct Line</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">+1 (800) 555-HRMS</div>
+                  </div>
+                </div>
+                <p class="text-muted mb-0" style="font-size: 0.8125rem;">
+                  Operational hours: Monday to Friday, 09:00 AM – 06:00 PM EST.
+                </p>
+              </div>
+
+              <div class="card-ui p-3">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <div class="brand-icon-box" style="width: 32px; height: 32px; background-color: var(--secondary); color: var(--foreground);">
+                    <i data-lucide="map-pin" style="width: 16px; height: 16px;"></i>
+                  </div>
+                  <div>
+                    <div class="fw-semibold text-dark fs-6">Headquarters</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Enterprise Innovation Park</div>
+                  </div>
+                </div>
+                <p class="text-muted mb-0" style="font-size: 0.8125rem;">
+                  452 Innovation Blvd, Suite 800, Tech Corridor, NY 10001
+                </p>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

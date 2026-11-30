@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Architecture &amp; Engineering — HR Synergy</title>
+</head>
+<body>
+
+  <div th:replace="~{base :: html}">
+    <div th:fragment="content">
+
+      <div class="container py-5" style="max-width: 960px;">
+        
+        <div class="mb-5">
+          <span class="badge-ui badge-secondary mb-2">SYSTEM ARCHITECTURE</span>
+          <h1 style="font-size: 2.25rem; font-weight: 700; letter-spacing: -0.03em;">Engineered for Enterprise Reliability</h1>
+          <p class="text-muted" style="font-size: 0.9375rem; max-width: 680px;">
+            HR Synergy is an enterprise Human Resource Management System (HRMS) built on modern Java enterprise standards, featuring relational data integrity, cryptographic credential hashing, and responsive modular components.
+          </p>
+        </div>
+
+        <!-- Tech Stack Cards -->
+        <div class="row g-3 mb-5">
+          <div class="col-sm-6 col-md-3">
+            <div class="card-ui p-3 h-100">
+              <span class="text-muted" style="font-size: 0.75rem;">FRAMEWORK</span>
+              <div class="fw-semibold text-dark fs-6 mt-1">Spring Boot 4.1</div>
+              <p class="text-muted mb-0" style="font-size: 0.75rem;">Auto-configured enterprise dependency injection</p>
+            </div>
+          </div>
+          <div class="col-sm-6 col-md-3">
+            <div class="card-ui p-3 h-100">
+              <span class="text-muted" style="font-size: 0.75rem;">LANGUAGE</span>
+              <div class="fw-semibold text-dark fs-6 mt-1">Java 21 (LTS)</div>
+              <p class="text-muted mb-0" style="font-size: 0.75rem;">Strong typing, modern concurrency, OpenJDK</p>
+            </div>
+          </div>
+          <div class="col-sm-6 col-md-3">
+            <div class="card-ui p-3 h-100">
+              <span class="text-muted" style="font-size: 0.75rem;">DATABASE</span>
+              <div class="fw-semibold text-dark fs-6 mt-1">MySQL 8.4</div>
+              <p class="text-muted mb-0" style="font-size: 0.75rem;">InnoDB transactional storage with ACID compliance</p>
+            </div>
+          </div>
+          <div class="col-sm-6 col-md-3">
+            <div class="card-ui p-3 h-100">
+              <span class="text-muted" style="font-size: 0.75rem;">PERSISTENCE</span>
+              <div class="fw-semibold text-dark fs-6 mt-1">Hibernate 7.4</div>
+              <p class="text-muted mb-0" style="font-size: 0.75rem;">Spring Data JPA ORM with HikariCP connection pooling</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Architecture Specification -->
+        <div class="card-ui mb-4">
+          <div class="card-header-ui">
+            <h3 class="card-title-ui">Architectural Tiers</h3>
+            <p class="card-desc-ui">Layered separation of concerns</p>
+          </div>
+          <div class="card-content-ui">
+            <div class="d-flex flex-column gap-3" style="font-size: 0.875rem;">
+              <div class="p-3 border rounded">
+                <div class="fw-semibold text-dark mb-1">1. Presentation &amp; View Layer</div>
+                <p class="text-muted mb-0" style="font-size: 0.8125rem;">
+                  HTML5, CSS3, and vanilla JavaScript powered by a custom shadcn/ui-inspired design token architecture. Templating is dynamically resolved via server-side Thymeleaf layouts and reusable fragments.
+                </p>
+              </div>
+
+              <div class="p-3 border rounded">
+                <div class="fw-semibold text-dark mb-1">2. Controller &amp; Application Layer</div>
+                <p class="text-muted mb-0" style="font-size: 0.8125rem;">
+                  Spring Web MVC controllers (`AdminController`, `UserController`, `MainController`) routing HTTP requests, coordinating business transactions, handling session security, and validating form models.
+                </p>
+              </div>
+
+              <div class="p-3 border rounded">
+                <div class="fw-semibold text-dark mb-1">3. Repository &amp; ORM Data Layer</div>
+                <p class="text-muted mb-0" style="font-size: 0.8125rem;">
+                  Spring Data JPA repository interfaces executing type-safe queries on Hibernate 7.4 with HikariCP connection pooling to local MySQL database (`hrms_db`).
+                </p>
+              </div>
+
+              <div class="p-3 border rounded">
+                <div class="fw-semibold text-dark mb-1">4. Cryptographic Security Subsystem</div>
+                <p class="text-muted mb-0" style="font-size: 0.8125rem;">
+                  Password protection via Spring Security Crypto utilizing `BCryptPasswordEncoder` with dynamic salt generation and defensive legacy hash fallback verification.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

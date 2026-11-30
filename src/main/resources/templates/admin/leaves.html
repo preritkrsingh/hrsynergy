@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Leave Management — HR Administration</title>
+</head>
+<body>
+
+  <div th:replace="~{admin/adminbase :: html}" th:with="activeTab='leaves', pageTitle='Leave Governance'">
+    <div th:fragment="content">
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <div>
+          <h1 class="page-header-title">Leave Governance</h1>
+          <p class="page-header-desc">Review, authorize, or decline employee time-off and sabbatical requests.</p>
+        </div>
+      </div>
+
+      <!-- Filter Tabs Bar & Status Counts -->
+      <div class="table-toolbar">
+        <div class="tab-list-ui">
+          <a href="/admin/leaves?status=ALL" 
+             th:class="'tab-item-ui ' + (${selectedStatus == 'ALL' or selectedStatus == null} ? 'active' : '')">
+            <span>All Requests</span>
+            <span class="badge-ui badge-outline" style="font-size: 0.75rem; padding: 0.15rem 0.45rem;" th:text="${#lists.size(leaves)}">0</span>
+          </a>
+          <a href="/admin/leaves?status=PENDING" 
+             th:class="'tab-item-ui ' + (${selectedStatus == 'PENDING'} ? 'active' : '')">
+            <span class="badge-dot" style="background-color: var(--status-pending-dot);"></span>
+            <span>Pending</span>
+            <span class="badge-ui badge-pending" style="font-size: 0.75rem; padding: 0.15rem 0.45rem;" th:text="${pendingCount ?: 0}">0</span>
+          </a>
+          <a href="/admin/leaves?status=APPROVED" 
+             th:class="'tab-item-ui ' + (${selectedStatus == 'APPROVED'} ? 'active' : '')">
+            <span class="badge-dot" style="background-color: var(--status-approved-dot);"></span>
+            <span>Approved</span>
+            <span class="badge-ui badge-approved" style="font-size: 0.75rem; padding: 0.15rem 0.45rem;" th:text="${approvedCount ?: 0}">0</span>
+          </a>
+          <a href="/admin/leaves?status=REJECTED" 
+             th:class="'tab-item-ui ' + (${selectedStatus == 'REJECTED'} ? 'active' : '')">
+            <span class="badge-dot" style="background-color: var(--status-rejected-dot);"></span>
+            <span>Rejected</span>
+            <span class="badge-ui badge-rejected" style="font-size: 0.75rem; padding: 0.15rem 0.45rem;" th:text="${rejectedCount ?: 0}">0</span>
+          </a>
+        </div>
+
+        <div class="search-input-box">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="client-table-search" class="input-ui" placeholder="Filter requests in table...">
+        </div>
+      </div>
+
+      <!-- Data Table Container -->
+      <div class="table-container">
+        <table class="data-table-ui searchable-table">
+          <thead>
+            <tr>
+              <th>Request ID</th>
+              <th>Employee Details</th>
+              <th>Leave Type</th>
+              <th>Schedule &amp; Duration</th>
+              <th>Reason</th>
+              <th>Decision / Remarks</th>
+              <th>Status</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="leave : ${leaves}">
+              <td>
+                <span class="badge-ui badge-outline" th:text="${'#LR-' + leave.id}">#LR-1</span>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="avatar-ui avatar-ui-sm avatar-blue" 
+                       th:text="${leave.employeeName != null and !leave.employeeName.isEmpty() ? leave.employeeName.substring(0, 1) : 'U'}">U</div>
+                  <div>
+                    <div class="fw-semibold text-dark" th:text="${leave.employeeName}">John Doe</div>
+                    <div class="mt-1">
+                      <span th:replace="~{fragments/components :: deptBadge(dept=${leave.department})}"></span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge-ui badge-outline" th:text="${leave.leaveType}">Casual Leave</span>
+              </td>
+              <td>
+                <div class="fw-medium">
+                  <span th:text="${leave.startDate}">2026-10-28</span> &rarr; <span th:text="${leave.endDate}">2026-10-29</span>
+                </div>
+                <div class="text-muted" style="font-size: 0.75rem;" th:text="${leave.totalDays + ' day(s)'}">2 days</div>
+              </td>
+              <td>
+                <div style="max-width: 200px; font-size: 0.8125rem; white-space: normal; line-height: 1.3;" th:text="${leave.reason}">
+                  Medical appointment
+                </div>
+              </td>
+              <td>
+                <span th:if="${leave.adminRemarks}" class="text-muted" style="font-size: 0.75rem;" th:text="${leave.adminRemarks}">Approved by HR</span>
+                <span th:if="${leave.adminRemarks == null}" class="text-muted" style="font-size: 0.75rem;">—</span>
+              </td>
+              <td>
+                <div th:replace="~{fragments/components :: statusBadge(status=${leave.status})}"></div>
+              </td>
+              <td style="text-align: right;">
+                <div th:if="${leave.status == 'PENDING'}">
+                  <button type="button" class="btn-ui btn-default btn-sm" data-bs-toggle="modal" th:data-bs-target="'#decisionModal-' + ${leave.id}">
+                    Review
+                  </button>
+
+                  <!-- Decision Modal -->
+                  <div class="modal fade" th:id="'decisionModal-' + ${leave.id}" tabindex="-1" aria-hidden="true" style="text-align: left;">
+                    <div class="modal-dialog modal-dialog-centered">
+                      <div class="modal-content card-ui">
+                        <div class="card-header-ui">
+                          <h4 class="card-title-ui">Leave Request Decision</h4>
+                          <p class="card-desc-ui">Review request details and add decision notes for the applicant.</p>
+                        </div>
+                        <form action="/admin/leaves/action" method="post" class="card-content-ui">
+                          <input type="hidden" name="id" th:value="${leave.id}">
+                          
+                          <div class="p-3 mb-3 bg-light rounded" style="font-size: 0.8125rem;">
+                            <div class="row g-2">
+                              <div class="col-6"><span class="text-muted">Applicant:</span> <strong th:text="${leave.employeeName}"></strong></div>
+                              <div class="col-6"><span class="text-muted">Type:</span> <strong th:text="${leave.leaveType}"></strong></div>
+                              <div class="col-6"><span class="text-muted">Duration:</span> <strong th:text="${leave.totalDays + ' day(s)'}"></strong></div>
+                              <div class="col-6"><span class="text-muted">Dates:</span> <strong th:text="${leave.startDate + ' to ' + leave.endDate}"></strong></div>
+                              <div class="col-12 mt-2"><span class="text-muted">Reason:</span> <div class="fst-italic" th:text="${leave.reason}"></div></div>
+                            </div>
+                          </div>
+
+                          <div class="form-group-ui mb-3">
+                            <label class="label-ui">Decision Remarks (Optional)</label>
+                            <input type="text" name="remarks" class="input-ui" placeholder="e.g. Approved with prior coverage">
+                          </div>
+
+                          <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                            <button type="button" class="btn-ui btn-ghost btn-sm" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" name="action" value="REJECT" class="btn-ui btn-destructive-outline btn-sm">
+                              Reject Request
+                            </button>
+                            <button type="submit" name="action" value="APPROVE" class="btn-ui btn-default btn-sm">
+                              Approve Request
+                            </button>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <span th:if="${leave.status != 'PENDING'}" class="text-muted" style="font-size: 0.8125rem;">
+                  Processed
+                </span>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(leaves)}">
+              <td colspan="8">
+                <div th:replace="~{fragments/components :: emptyState(
+                  iconName='calendar-off', 
+                  title='No leave requests', 
+                  desc='There are no leave requests under this status filter.')}">
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

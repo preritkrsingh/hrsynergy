@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Candidate Registration — HR Synergy</title>
+</head>
+<body>
+
+  <div th:replace="~{base :: html}">
+    <div th:fragment="content">
+
+      <div class="auth-page-wrapper py-5">
+        <div class="auth-card" style="max-width: 640px;">
+          <div class="auth-header">
+            <div class="auth-brand-badge">
+              <i data-lucide="user-plus" style="width: 20px; height: 20px;"></i>
+            </div>
+            <h1 class="auth-title">Candidate Registration</h1>
+            <p class="auth-subtitle">Create your talent profile to apply for openings across our organization.</p>
+          </div>
+
+          <!-- Alert message -->
+          <div th:if="${error}" class="alert-ui alert-danger-ui mb-3">
+            <i data-lucide="alert-circle" style="width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px;"></i>
+            <span th:text="${error}">Registration error</span>
+          </div>
+
+          <form action="/registration" method="post">
+            <div class="row g-3">
+              
+              <div class="col-md-6 form-group-ui">
+                <label class="label-ui">Full Name *</label>
+                <input type="text" name="name" class="input-ui" placeholder="e.g. Maya Lin" required>
+              </div>
+
+              <div class="col-md-6 form-group-ui">
+                <label class="label-ui">Email Address *</label>
+                <input type="email" name="emailaddress" class="input-ui" placeholder="maya.lin@example.com" required>
+              </div>
+
+              <div class="col-md-6 form-group-ui">
+                <label class="label-ui">Contact Phone *</label>
+                <input type="tel" name="contactno" class="input-ui" placeholder="+1 (555) 123-4567" required>
+              </div>
+
+              <div class="col-md-6 form-group-ui">
+                <label class="label-ui">Gender</label>
+                <select name="gender" class="select-ui">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Non-Binary">Non-Binary</option>
+                  <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+              </div>
+
+              <div class="col-12 form-group-ui">
+                <label class="label-ui">Account Password *</label>
+                <input type="password" name="password" class="input-ui" placeholder="••••••••" required>
+                <div class="form-hint">At least 6 characters long.</div>
+              </div>
+
+              <div class="col-md-6 form-group-ui">
+                <label class="label-ui">Highest Qualification</label>
+                <input type="text" name="qualification" class="input-ui" placeholder="e.g. M.S. Data Science">
+              </div>
+
+              <div class="col-md-6 form-group-ui">
+                <label class="label-ui">Total Experience</label>
+                <input type="text" name="experience" class="input-ui" placeholder="e.g. 3 Years">
+              </div>
+
+              <div class="col-12 form-group-ui">
+                <label class="label-ui">Key Technical &amp; Domain Skills</label>
+                <input type="text" name="keyskill" class="input-ui" placeholder="e.g. Java, Python, SQL, Cloud Architecture">
+              </div>
+
+              <div class="col-12 form-group-ui">
+                <label class="label-ui">Current Address</label>
+                <textarea name="address" rows="2" class="textarea-ui" placeholder="City, State, Country"></textarea>
+              </div>
+
+            </div>
+
+            <button type="submit" class="btn-ui btn-default btn-md w-100 mt-4">
+              <i data-lucide="check" style="width: 14px; height: 14px;"></i>
+              <span>Complete Candidate Registration</span>
+            </button>
+          </form>
+
+          <div class="text-center mt-4 pt-3 border-top" style="font-size: 0.875rem;">
+            <span class="text-muted">Already registered?</span>
+            <a href="/login" class="fw-semibold text-dark ms-1">Sign In</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

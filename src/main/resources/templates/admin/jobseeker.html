@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Candidate Talent Pool — HR Administration</title>
+</head>
+<body>
+
+  <div th:replace="~{admin/adminbase :: html}" th:with="activeTab='jobseekers', pageTitle='Candidate Talent Pool'">
+    <div th:fragment="content">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-header-title">Candidate Talent Pool</h1>
+          <p class="page-header-desc">Registered candidates and external profiles in the HR talent database.</p>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table-ui">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Candidate Name</th>
+              <th>Contact Details</th>
+              <th>Qualification &amp; Experience</th>
+              <th>Key Skills</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="u : ${users}">
+              <td>
+                <span class="badge-ui badge-outline" th:text="${'#CAND-' + u.userid}">#CAND-1</span>
+              </td>
+              <td>
+                <div class="fw-semibold" th:text="${u.name}">Candidate Name</div>
+                <div class="text-muted" style="font-size: 0.75rem;" th:text="${u.emailaddress}">email@example.com</div>
+              </td>
+              <td>
+                <div th:text="${u.contactno}">+1 555-0100</div>
+                <div class="text-muted" style="font-size: 0.75rem;" th:text="${u.gender}">Gender</div>
+              </td>
+              <td>
+                <div th:text="${u.qualification ?: '—'}">Degree</div>
+                <div class="text-muted" style="font-size: 0.75rem;" th:text="${u.experience ?: 'Fresher'}">Experience</div>
+              </td>
+              <td>
+                <span class="badge-ui badge-secondary" th:text="${u.keyskill ?: 'General'}">Skills</span>
+              </td>
+              <td>
+                <div th:replace="~{fragments/components :: statusBadge(status=${u.status ?: 'ACTIVE'})}"></div>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(users)}">
+              <td colspan="6">
+                <div th:replace="~{fragments/components :: emptyState(
+                  iconName='users', 
+                  title='No candidate profiles', 
+                  desc='Registered job seekers will appear in this talent pool.')}">
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>
